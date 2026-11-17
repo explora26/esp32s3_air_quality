@@ -13,8 +13,8 @@ $fn = 48;
 // ---------- 列印 / 通用 ----------
 tol         = 0.30;   // 配合公差（單邊）
 wall        = 1.8;    // 側壁厚
-front_t     = 1.6;    // 正面板厚度
-corner_r    = 3.0;    // 外圓角
+corner_r    = 3.0;    // 外圓角（正面看）
+front_chamfer = 0.5;  // 正面外緣倒角
 screw_d     = 2.2;    // M2.5 自攻螺絲導孔
 screw_clear = 2.9;
 screw_head  = 5.0;
@@ -28,7 +28,7 @@ pcb_w     = 47.90;  // PCB（背面）
 pcb_h     = 66.70;
 pcb_off_x = (board_w - pcb_w)/2;   // [MEASURE] 尺寸圖看起來 PCB 置中
 pcb_off_z = (board_h - pcb_h)/2;   // [MEASURE]
-lcd_t     = 4.2;    // [MEASURE] 觸控玻璃正面 → PCB 正面
+lcd_t     = 4.2;    // [MEASURE] 觸控玻璃正面 → PCB 正面（含玻璃 glass_t、膠 tape_t 之外的 LCD 面板）
 pcb_t     = 1.6;
 comp_h    = 8.5;    // [MEASURE] PCB 背面最高元件：2x13 排針（若拆掉排針改焊線可降到約 4）
 board_stack = lcd_t + pcb_t + comp_h;
@@ -38,7 +38,16 @@ view_w     = 43.20;
 view_h     = 57.60;
 view_off_x = 0.0;
 view_off_z = 2.3;   // [MEASURE] 由尺寸圖比例推得（+ 往上）
-window_chamfer = 1.0;
+
+// ---------- iPad 式平貼安裝 ----------
+// 觸控玻璃正面與外殼邊框齊平，玻璃背面邊緣以雙面膠黏在內側的一圈承台上。
+glass_t  = 1.1;     // [MEASURE] 觸控玻璃厚度（玻璃正面 → LCD 面板正面）
+glass_r  = 1.5;     // [MEASURE] 玻璃四角圓角
+tape_t   = 0.2;     // 雙面膠厚度（例如 3M VHB / 背膠 0.2 mm）
+ledge_t  = 1.2;     // 承台厚度
+ledge_w  = 0.8;     // [MEASURE] 承台寬度 = 玻璃超出 LCD 面板的邊寬（玻璃背面可黏貼的黑邊）
+panel_w  = board_w - 2*ledge_w - 2*tol;   // LCD 面板（玻璃後方）需小於承台開口
+panel_h  = board_h - 2*ledge_w - 2*tol;
 
 // USB-C（下緣，PCB 背面）。PCB 座標：從正面看 PCB 左下角起算
 usb_pcb_x  = 27.0;  // [MEASURE] 由尺寸圖比例推得

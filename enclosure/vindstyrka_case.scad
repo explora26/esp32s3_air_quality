@@ -28,11 +28,11 @@ outer_h = inner_h + 2*wall;
 
 bx0 = wall + tol;                    // 主板左下角（殼體座標）
 bz0 = wall + tol;
-by0 = front_t;                       // 玻璃正面
+by0 = 0;                             // 玻璃正面 = 外殼正面（齊平）
 board_cx = bx0 + board_w/2;
 board_cz = bz0 + board_h/2;
 
-y_pcb1  = front_t + lcd_t + pcb_t;   // PCB 背面
+y_pcb1  = lcd_t + pcb_t;             // PCB 背面
 y_comp1 = y_pcb1 + comp_h;           // 最高元件
 y_div0  = y_comp1 + div_gap;         // 夾層前面
 y_div1  = y_div0 + div_t;            // 夾層背面
@@ -102,16 +102,26 @@ module slot_row(x0, x1, y0, y1, z0, h) {
 //  Body
 // ---------------------------------------------------------------------
 module cavity() {
-    translate([wall, 0, wall]) xz_prism(inner_w, inner_h, cav_r, outer_d, front_t);
+    // 正面開口：玻璃外形 + 公差，玻璃角為圓角
+    translate([wall, 0, wall]) xz_prism(inner_w, inner_h, glass_r + tol, outer_d + 1, -1);
 }
 
-module screen_window() {
-    cx = board_cx + view_off_x;
-    cz = board_cz + view_off_z;
-    c  = window_chamfer;
+// 玻璃承台：玻璃背面 + 膠的位置，向內凸出 ledge_w
+y_ledge0 = glass_t + tape_t;
+module glass_ledge() {
+    difference() {
+        translate([wall, 0, wall]) xz_prism(inner_w, inner_h, glass_r + tol, ledge_t, y_ledge0);
+        translate([wall + tol + ledge_w, 0, wall + tol + ledge_w])
+            xz_prism(board_w - 2*ledge_w, board_h - 2*ledge_w, 0.5, ledge_t + 2, y_ledge0 - 1);
+    }
+}
+
+// 外形：正面外緣倒角
+module outer_shell_solid() {
+    c = front_chamfer;
     hull() {
-        translate([cx - view_w/2 - c, -0.01, cz - view_h/2 - c]) cube([view_w + 2*c, 0.01, view_h + 2*c]);
-        translate([cx - view_w/2, c, cz - view_h/2]) cube([view_w, front_t - c + 0.5, view_h]);
+        translate([c, 0, c]) xz_prism(outer_w - 2*c, outer_h - 2*c, corner_r - c, 0.01, 0);
+        xz_prism(outer_w, outer_h, corner_r, outer_d - c, c);
     }
 }
 
@@ -169,12 +179,12 @@ module body() {
     difference() {
         union() {
             difference() {
-                xz_prism(outer_w, outer_h, corner_r, outer_d, 0);
+                outer_shell_solid();
                 cavity();
             }
+            glass_ledge();
             screw_bosses();
         }
-        screen_window();
         usb_cutout();
         side_access();
         board_vents();
@@ -189,7 +199,7 @@ module divider_outline(y0, d, inset = 0) {
     x0 = wall + tol + inset; x1 = outer_w - wall - tol - inset;
     z0 = wall + tol + inset; z1 = outer_h - wall - tol - inset;
     difference() {
-        translate([x0, y0, z0]) cube([x1 - x0, d, z1 - z0]);
+        translate([x0, 0, z0]) xz_prism(x1 - x0, z1 - z0, max(glass_r - inset, 0.3), d, y0);
         // 讓開背蓋螺絲柱
         for (p = screw_pts)
             translate([p[0] < outer_w/2 ? -1 : outer_w - notch - inset, y0 - 1,

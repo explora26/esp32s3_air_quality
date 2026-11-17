@@ -28,8 +28,12 @@ board_parts = [
 ];
 
 module esp32s3_lcd28b(show_holes = true) {
-    // 觸控玻璃 + LCD
-    color("Black") cube([board_w, lcd_t, board_h]);
+    // 觸控玻璃（含黑色印刷邊框）
+    color("Black") translate([0, glass_t, 0]) rotate([90, 0, 0]) linear_extrude(glass_t)
+        translate([glass_r, glass_r]) offset(r = glass_r) square([board_w - 2*glass_r, board_h - 2*glass_r]);
+    // LCD 面板（玻璃後方，比玻璃小一圈，承台黏在玻璃黑邊上）
+    color("DimGray") translate([(board_w - panel_w)/2, glass_t, (board_h - panel_h)/2])
+        cube([panel_w, lcd_t - glass_t, panel_h]);
     color("DeepSkyBlue")
         translate([board_w/2 + view_off_x - view_w/2, -0.05, board_h/2 + view_off_z - view_h/2])
             cube([view_w, 0.1, view_h]);
