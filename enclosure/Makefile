@@ -5,7 +5,7 @@
 
 OPENSCAD ?= openscad
 XVFB     := $(shell command -v xvfb-run >/dev/null 2>&1 && echo "xvfb-run -a")
-PARTS    := body divider back_cover base
+PARTS    := body divider back_cover base gasket
 DEPS     := params.scad vindstyrka_case.scad board_esp32s3_lcd28b.scad
 
 STLS := $(PARTS:%=stl/%.stl)

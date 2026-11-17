@@ -72,21 +72,32 @@ div_air   = 1.6;
 div_t     = 2*div_skin + div_air;
 div_rib_pitch = 8;
 cable_hole = [9, 10];      // [寬, 高]
-cable_hole_xz = [9, 56];   // 夾層穿線孔中心（殼體座標）：感測器左側、排針上方
+cable_hole_xz = [9, 50];   // 夾層穿線孔中心（殼體座標）：感測器左側、靠近排針
 
-// ---------- Sensirion SEN6x / SEN63C（STEP 模型） ----------
-// STEP 座標：X 長 55.2、Y 深 21.3（y=0 為開口面）、Z 寬 25.6
-// 擺放：長邊直立（STEP -X → 殼體 +Z），開口面朝背蓋，連接器在上半、風扇在下半
+// ---------- Sensirion SEN6x / SEN63C ----------
+// 依 Sensirion STEP 模型與《SEN6x Mechanical Design and Assembly Guidelines》：
+//   - 進氣口（圓 Ø5 + 方 6x6，合計 56 mm²）與出氣口（風扇外圈，148 mm²）在同一面；
+//   - 連接器在對面（背面），旁邊有走線槽讓線從側面出來。
+// STEP 座標：X 長 55.2、Y 厚 21.3（y=0 連接器面、y=21.3 進/出氣面）、Z 寬 25.6
+// 擺放（指南 Fig.5「側向」放置）：長邊直立，進/出氣面朝背蓋，連接器面朝夾層；
+//   進氣口在下、出氣口在上（暖空氣往上排，不會被進氣吸回）。
 sen_l = 55.2;
 sen_w = 25.6;
 sen_t = 21.3;
 sen_off_x = 0.0;
-sen_face_gap = 1.5;   // 開口面到背蓋內面：放 1.5 mm 泡棉墊
-// 開口面上的特徵（STEP 座標 x, z）
-sen_fan_c  = [14.75, 0];  // 圓形風扇開口中心
-sen_fan_r  = 9.2;
-sen_split_x = 4.75;       // 風扇區 / 連接器區的分界（STEP x）
-sen_groove_x = [-16, 4];  // 連接器凹槽 + 側面走線槽範圍（STEP x）
+sen_rear_gap = 1.0;   // 連接器面與夾層之間：1 mm 泡棉（減振、降噪）
+sen_face_gap = 1.5;   // 進/出氣面與背蓋之間：1.5 mm 密封墊（parts/gasket.scad 可用 TPU 列印）
+// 進/出氣面特徵（STEP 座標 x, z）
+sen_in_round  = [-21.0,  5.25];  // 圓形進氣口中心，Ø5
+sen_in_square = [-21.0, -6.5];   // 方形進氣口中心，6 x 6
+sen_out_c     = [ 14.5,  0.0];   // 出氣口（風扇外圈）中心，外徑約 19
+sen_out_r     = 9.6;
+sen_groove_x  = [-16, 4];        // 連接器凹槽 / 側面走線槽範圍（STEP x）
+// 背蓋開孔（不得小於感測器開口：進氣 >= 56 mm²、出氣 >= 148 mm²）
+in_round_d  = 6.5;
+in_square_s = 7.5;
+out_d       = 21.0;
+out_bars    = 2;     // 出氣孔裝飾橫條數（0 = 全開）；每條 1 mm 寬
 sen_stl = "models/sen6x.stl";
 
 back_t = 1.8;
@@ -94,7 +105,7 @@ back_t = 1.8;
 // ---------- 通風 ----------
 slot_w      = 1.6;
 slot_pitch  = 3.2;
-port_fin    = 2.0;   // 背蓋外側，進/出氣之間的分隔鰭片
+sens_vents  = true;  // 感測器艙側壁小通氣孔：讓感測器內部與外界等壓（指南 Fig.3），也避免悶熱
 top_vents   = true;
 bottom_vents = true;
 

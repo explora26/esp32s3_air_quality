@@ -13,7 +13,8 @@
 | 暖機 | PM 開機約 30 s 後穩定，CO₂ 需要更久；暖機期間 UI 顯示「暖機中」 |
 | 溫度補償 | 設定頁可調 offset（預設 −2.0 °C，實機校正後修改），透過 SEN6x 的溫度補償指令寫入 |
 | 錯誤處理 | 連續 5 次 I²C 失敗 → 重新初始化；`read_device_status` 回報風扇/雷射錯誤時於 UI 顯示警示 |
-| 風扇清潔 | 每週自動執行 `start_fan_cleaning`（SEN6x 預設也會自動排程，確認即可） |
+| 風扇清潔 | SEN6x 已取消自動清潔（sheath-flow 設計不需要）；設定頁提供手動「Start Fan Cleaning」按鈕即可 |
+| 高濕 creep | RH 長時間 > 90% 後，可呼叫「Activate SHT Heater」（200 mW、1 s）消除濕度偏移 |
 
 建議的資料結構：
 

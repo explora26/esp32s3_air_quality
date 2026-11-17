@@ -36,19 +36,21 @@ y_pcb1  = front_t + lcd_t + pcb_t;   // PCB 背面
 y_comp1 = y_pcb1 + comp_h;           // 最高元件
 y_div0  = y_comp1 + div_gap;         // 夾層前面
 y_div1  = y_div0 + div_t;            // 夾層背面
-y_sen0  = y_div1 + 0.3;              // 感測器背面（logo 面，貼夾層）
-y_face  = y_sen0 + sen_t;            // 感測器開口面
+y_sen0  = y_div1 + sen_rear_gap;     // 感測器連接器面（朝夾層，中間 1 mm 泡棉）
+y_face  = y_sen0 + sen_t;            // 感測器進/出氣面（朝背蓋）
 outer_d = y_face + sen_face_gap;     // 殼體深（不含背蓋）
 total_d = outer_d + back_t;
 
 sen_cx = outer_w/2 + sen_off_x;
 sen_x0 = sen_cx - sen_w/2;
-sen_z0 = wall + 1.5;                 // 感測器靠下（風扇在下半部）
-// STEP 開口面座標 (x, z) → 殼體 (X, Z)
-function sen_pt(x, z) = [sen_cx - z, sen_z0 + sen_l/2 - x];
-fan_c   = sen_pt(sen_fan_c[0], sen_fan_c[1]);
-z_split = sen_pt(sen_split_x, 0)[1];
-groove_z = [sen_pt(sen_groove_x[1], 0)[1], sen_pt(sen_groove_x[0], 0)[1]];
+sen_z0 = wall + 1.5;                 // 感測器底部
+sen_zc = sen_z0 + sen_l/2;
+// STEP 座標 (x, z) → 殼體 (X, Z)：STEP x → +Z、z → -X、y → +Y
+function sen_pt(x, z) = [sen_cx - z, sen_zc + x];
+in_round_c  = sen_pt(sen_in_round[0],  sen_in_round[1]);
+in_square_c = sen_pt(sen_in_square[0], sen_in_square[1]);
+out_c       = sen_pt(sen_out_c[0],     sen_out_c[1]);
+groove_z = [sen_pt(sen_groove_x[0], 0)[1], sen_pt(sen_groove_x[1], 0)[1]];
 
 // PCB 座標 → 殼體座標
 function pcb_pt(p) = [bx0 + pcb_off_x + p[0], bz0 + pcb_off_z + p[1]];
@@ -141,6 +143,13 @@ module board_vents() {
     }
 }
 
+// 感測器艙側壁小通氣孔（壓力平衡；位置避開背蓋上的進/出氣孔）
+module sensor_bay_vents() {
+    if (sens_vents)
+        for (x = [-1, outer_w - wall - 1], z = [outer_h*0.45 : 4 : outer_h*0.45 + 8])
+            translate([x, y_sen0 + 3, z]) cube([wall + 2, sen_t - 8, 1.6]);
+}
+
 module screw_bosses() {
     intersection() {
         xz_prism(outer_w, outer_h, corner_r, outer_d, 0);
@@ -169,6 +178,7 @@ module body() {
         usb_cutout();
         side_access();
         board_vents();
+        sensor_bay_vents();
     }
 }
 
@@ -221,25 +231,40 @@ module divider() {
 // ---------------------------------------------------------------------
 //  Back cover
 // ---------------------------------------------------------------------
-// 感測器開口面的兩個氣流區：風扇區（下）與連接器側區（上）
-module fan_grille() {
-    intersection() {
-        y_cyl(fan_c[0], fan_c[1], 2*(sen_fan_r - 0.6), outer_d - 1, back_t + 2);
-        for (z = [fan_c[1] - sen_fan_r : slot_pitch : fan_c[1] + sen_fan_r])
-            translate([fan_c[0] - sen_fan_r, outer_d - 1, z - slot_w/2]) cube([2*sen_fan_r, back_t + 2, slot_w]);
+// 背蓋上對準感測器的進/出氣孔（形狀仿 Sensirion 指南 Fig.11 的密封墊）
+module port_holes(y0, d, grow = 0) {
+    y_cyl(in_round_c[0], in_round_c[1], in_round_d + 2*grow, y0, d);
+    translate([in_square_c[0] - in_square_s/2 - grow, y0, in_square_c[1] - in_square_s/2 - grow])
+        cube([in_square_s + 2*grow, d, in_square_s + 2*grow]);
+    y_cyl(out_c[0], out_c[1], out_d + 2*grow, y0, d);
+}
+
+module out_bars() {
+    if (out_bars > 0) intersection() {
+        y_cyl(out_c[0], out_c[1], out_d + 1, outer_d, back_t);
+        for (i = [1 : out_bars])
+            translate([out_c[0] - out_d/2 - 1, outer_d, out_c[1] - out_d/2 + i*out_d/(out_bars + 1) - 0.5])
+                cube([out_d + 2, back_t, 1]);
     }
 }
 
-module upper_grille() {
-    z0 = z_split + 2; z1 = sen_z0 + sen_l - 3;
-    for (z = [z0 : slot_pitch : z1 - slot_w])
-        translate([sen_x0 + 3, outer_d - 1, z]) cube([sen_w - 6, back_t + 2, slot_w]);
+// 密封墊：感測器進/出氣面外形，挖出進氣與出氣孔（可用 TPU 列印或照此裁泡棉）
+module gasket() {
+    difference() {
+        translate([sen_x0, outer_d - sen_face_gap, sen_z0]) cube([sen_w, sen_face_gap, sen_l]);
+        port_holes(outer_d - sen_face_gap - 1, sen_face_gap + 2);
+    }
 }
 
 module back_cover() {
+    back_cover_shell();
+    out_bars();
+}
+
+module back_cover_shell() {
     lip = 1.2; lip_d = 2.0;
     rt = 1.2;                              // 感測器座框厚
-    rh = sen_face_gap + 2.5;               // 座框高度（包住感測器側面 2.5 mm）
+    rh = sen_face_gap + 3;                 // 座框高度（包住感測器側面 3 mm，也圍住密封墊）
     sx0 = sen_x0 - tol; sx1 = sen_x0 + sen_w + tol;
     sz0 = sen_z0 - tol; sz1 = sen_z0 + sen_l + tol;
     difference() {
@@ -259,18 +284,11 @@ module back_cover() {
             difference() {
                 translate([sx0 - rt, outer_d - rh, sz0 - rt]) cube([sx1 - sx0 + 2*rt, rh + 0.01, sz1 - sz0 + 2*rt]);
                 translate([sx0, outer_d - rh - 1, sz0]) cube([sx1 - sx0, rh + 2, sz1 - sz0]);
-                // 左側走線槽缺口（感測器側面的線槽出口）
-                translate([sx0 - rt - 1, outer_d - rh - 1, groove_z[0]]) cube([rt + 2, rh + 2, groove_z[1] - groove_z[0]]);
             }
-            // 分隔肋：風扇區 / 上方區
-            translate([sx0, outer_d - sen_face_gap, z_split - 0.6]) cube([sx1 - sx0, sen_face_gap + 0.01, 1.2]);
-            // 外側分隔鰭片
-            translate([sx0, total_d - 0.01, z_split - 0.6]) cube([sx1 - sx0, port_fin, 1.2]);
             // 壓柱：壓住夾層
             for (p = cover_posts) y_cyl(p[0], p[1], 5, y_div1, outer_d - y_div1 + 0.01);
         }
-        fan_grille();
-        upper_grille();
+        port_holes(outer_d - 1, back_t + 2);
         // 螺絲孔 + 沉頭
         for (p = screw_pts) {
             y_cyl(p[0], p[1], screw_clear, outer_d - 1, back_t + 2);
@@ -314,7 +332,7 @@ module board_in_case() { translate([bx0, by0, bz0]) esp32s3_lcd28b(); }
 
 // SEN6x STEP → 殼體座標：STEP x → -Z、y → -Y（開口面朝後）、z → -X
 module sensor_place() {
-    multmatrix([[0, 0, -1, sen_cx], [0, -1, 0, y_face], [-1, 0, 0, sen_z0 + sen_l/2], [0, 0, 0, 1]])
+    multmatrix([[0, 0, -1, sen_cx], [0, 1, 0, y_sen0], [1, 0, 0, sen_zc], [0, 0, 0, 1]])
         children();
 }
 
@@ -330,6 +348,7 @@ module assembly(explode = 0, with_base = true, show_body = true) {
         if (show_body) color("Ivory") body();
         translate([0, explode*0.5, 0]) color("LightSteelBlue") divider();
         translate([0, explode*1.0, 0]) sensor_dummy();
+        translate([0, explode*1.3, 0]) color("Gold") gasket();
         translate([0, explode*1.6, 0]) color("Tan") back_cover();
         translate([0, -explode*0.6, 0]) board_in_case();
     }
