@@ -1,0 +1,44 @@
+# 匯出所有可列印零件 STL 與預覽圖
+#   make          -> stl/*.stl + png/*.png
+#   make stl      -> 只匯出 STL
+# 無螢幕環境（CI / container）產生 PNG 需要 xvfb-run。
+
+OPENSCAD ?= openscad
+XVFB     := $(shell command -v xvfb-run >/dev/null 2>&1 && echo "xvfb-run -a")
+PARTS    := body back_cover base
+DEPS     := params.scad vindstyrka_case.scad
+
+STLS := $(PARTS:%=stl/%.stl)
+PNGS := $(PARTS:%=png/%.png) png/assembly.png png/assembly_exploded.png png/assembly_back.png
+
+all: stl png
+stl: $(STLS)
+png: $(PNGS)
+
+stl/%.stl: parts/%.scad $(DEPS)
+	@mkdir -p stl
+	$(OPENSCAD) -o $@ $<
+
+png/%.png: parts/%.scad $(DEPS)
+	@mkdir -p png
+	$(XVFB) $(OPENSCAD) --render --imgsize=1200,1200 --autocenter --viewall --colorscheme=Tomorrow -o $@ $<
+
+png/assembly.png: assembly.scad $(DEPS)
+	@mkdir -p png
+	$(XVFB) $(OPENSCAD) --imgsize=1200,1200 --autocenter --viewall --colorscheme=Tomorrow \
+		--camera=0,0,0,70,0,-35,0 -o $@ $<
+
+png/assembly_back.png: assembly.scad $(DEPS)
+	@mkdir -p png
+	$(XVFB) $(OPENSCAD) --imgsize=1200,1200 --autocenter --viewall --colorscheme=Tomorrow \
+		--camera=0,0,0,70,0,145,0 -o $@ $<
+
+png/assembly_exploded.png: assembly.scad $(DEPS)
+	@mkdir -p png
+	$(XVFB) $(OPENSCAD) --imgsize=1200,1200 --autocenter --viewall --colorscheme=Tomorrow \
+		--camera=0,0,0,65,0,140,0 -D explode=40 -o $@ $<
+
+clean:
+	rm -rf stl png
+
+.PHONY: all stl png clean
