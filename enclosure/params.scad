@@ -1,16 +1,11 @@
 // =====================================================================
 //  params.scad — 所有可調尺寸集中於此（單位：mm）
 //
-//  標記 [MEASURE] 的數值是依公開規格估計的預設值，
-//  列印前請用游標卡尺實測你手上的板子 / 感測器後修改。
+//  開發板尺寸來自 Waveshare 官方尺寸圖；SEN6x 來自 Sensirion STEP 模型。
+//  標記 [MEASURE] 的是尺寸圖 / STEP 沒有提供、仍需實測的值。
 //
-//  座標系（組裝狀態）：
-//    X = 寬（由左到右，正面看）
-//    Y = 深（正面 y=0，往背面增加）
-//    Z = 高（底部 z=0）
-//
-//  佈局（由前到後）：
-//    正面板 → 螢幕 / 主板 → 隔熱夾層（雙層牆 + 空氣層）→ SEN63C → 背蓋
+//  座標系（組裝狀態）：X = 寬（正面看左→右）、Y = 深（正面 y=0 往後）、Z = 高（底 z=0）
+//  佈局（由前到後）：正面板 → 螢幕 / 主板 → 隔熱夾層 → SEN63C（開口朝後）→ 背蓋
 // =====================================================================
 
 $fn = 48;
@@ -18,82 +13,94 @@ $fn = 48;
 // ---------- 列印 / 通用 ----------
 tol         = 0.30;   // 配合公差（單邊）
 wall        = 1.8;    // 側壁厚
-front_t     = 1.6;    // 正面板厚度（螢幕窗所在）
-corner_r    = 3.0;    // 正面看的外圓角半徑（內圓角 = corner_r - wall）
+front_t     = 1.6;    // 正面板厚度
+corner_r    = 3.0;    // 外圓角
 screw_d     = 2.2;    // M2.5 自攻螺絲導孔
-screw_clear = 2.9;    // M2.5 螺絲通孔
-screw_head  = 5.0;    // 沉頭直徑
-boss_d      = 5.5;    // 背蓋螺絲柱外徑
-boss_depth  = 7;      // 螺絲柱從背面往內延伸的深度
+screw_clear = 2.9;
+screw_head  = 5.0;
+boss_d      = 5.5;
+boss_depth  = 7;
 
-// ---------- Waveshare ESP32-S3-Touch-LCD-2.8B ----------
-// 直立（portrait），USB-C 在下緣。詳細元件見 board_esp32s3_lcd28b.scad
-board_w   = 50.0;   // [MEASURE] 模組外寬（LCD / PCB 取大者）
-board_h   = 72.0;   // [MEASURE] 模組外高
+// ---------- Waveshare ESP32-S3-Touch-LCD-2.8B（官方尺寸圖） ----------
+board_w   = 52.90;  // 觸控玻璃外形（正面）
+board_h   = 71.30;
+pcb_w     = 47.90;  // PCB（背面）
+pcb_h     = 66.70;
+pcb_off_x = (board_w - pcb_w)/2;   // [MEASURE] 尺寸圖看起來 PCB 置中
+pcb_off_z = (board_h - pcb_h)/2;   // [MEASURE]
 lcd_t     = 4.2;    // [MEASURE] 觸控玻璃正面 → PCB 正面
 pcb_t     = 1.6;
-comp_h    = 6.0;    // [MEASURE] PCB 背面最高元件高度（USB-C 約 3.3，排針/連接器可能更高）
+comp_h    = 8.5;    // [MEASURE] PCB 背面最高元件：2x13 排針（若拆掉排針改焊線可降到約 4）
 board_stack = lcd_t + pcb_t + comp_h;
 
-// 可視區（螢幕窗）— 相對模組中心
-view_w     = 43.5;  // [MEASURE]
-view_h     = 58.0;  // [MEASURE]
-view_off_x = 0.0;   // [MEASURE]
-view_off_z = 0.0;   // [MEASURE]（+ 往上）
+// 可視區 43.20 x 57.60；左右置中，上邊框約 4.6、下邊框約 9.1
+view_w     = 43.20;
+view_h     = 57.60;
+view_off_x = 0.0;
+view_off_z = 2.3;   // [MEASURE] 由尺寸圖比例推得（+ 往上）
 window_chamfer = 1.0;
 
-// USB-C（板子下緣，焊在 PCB 背面）
-usb_off_x  = 0.0;   // [MEASURE] 相對模組中心
-usb_rec_w  = 8.94;  // 母座外形
+// USB-C（下緣，PCB 背面）。PCB 座標：從正面看 PCB 左下角起算
+usb_pcb_x  = 27.0;  // [MEASURE] 由尺寸圖比例推得
+usb_rec_w  = 8.94;
 usb_rec_h  = 3.26;
 usb_rec_l  = 7.35;
-usb_hole_w = 9.6;   // 殼體開孔（公頭金屬殼 8.4 x 2.6）
+usb_hole_w = 10.4;  // 殼體開孔（含 USB 位置誤差餘量）
 usb_hole_h = 3.8;
-usb_relief_w = 12.6; // 外側沉孔，讓公頭塑膠外殼能稍微伸入
-usb_relief_h = 7.0;
+usb_relief_w = 12.6;
 usb_relief_d = 1.0;
+usb_relief_h = 7.0;
 
-// 背蓋 → 夾層 → PCB 的壓柱位置（PCB 座標：左下角為原點）
-// 請選 PCB 背面沒有元件的位置。若板子有安裝孔，可填孔座標並開 use_pins。
-pcb_posts  = [[3, 16], [board_w - 3, 16], [3, board_h - 16], [board_w - 3, board_h - 16]]; // [MEASURE]
-post_d     = 4.0;
-use_pins   = false;  // 壓柱前端加定位銷插入安裝孔
-pin_d      = 1.8;
+// 右側邊（正面看）側按鍵 / 開關，高度從 PCB 下緣起算（尺寸圖）
+btn_reset_z = 49.85;
+btn_boot_z  = 40.00;
+sw_pwr_z0   = 15.53;
+sw_pwr_z1   = 21.68;
+side_btn_d  = 2.6;   // RESET / BOOT 迴紋針孔
+side_y      = 1.75;  // 按鍵中心距 PCB 背面 [MEASURE]
+
+// M2 安裝孔（PCB 座標），夾層壓柱 + 定位銷對準這四孔
+mount_holes = [[3.0, 3.5], [pcb_w - 3.0, 3.5], [3.0, pcb_h - 3.5], [pcb_w - 3.0, pcb_h - 3.5]]; // [MEASURE]
+post_d   = 4.5;
+use_pins = true;
+pin_d    = 1.6;     // M2 孔約 2.2
 
 // ---------- 隔熱夾層 ----------
-div_gap   = 1.0;    // PCB 最高元件與夾層之間的空隙（也是電子艙的散熱風道）
-div_skin  = 1.0;    // 夾層前後兩片牆厚
-div_air   = 1.6;    // 夾層中間的封閉空氣層
+div_gap   = 1.0;
+div_skin  = 1.0;
+div_air   = 1.6;
 div_t     = 2*div_skin + div_air;
-div_rib_pitch = 8;  // 空氣層內支撐柱間距（讓列印時可以搭橋）
-cable_hole = [14, 6];    // 夾層上方穿線孔 [寬, 高]
-cable_hole_z = 66;        // [MEASURE] 穿線孔中心高度（殼體座標）
-cable_hole_x_off = 0;     // 相對中心
+div_rib_pitch = 8;
+cable_hole = [9, 10];      // [寬, 高]
+cable_hole_xz = [9, 56];   // 夾層穿線孔中心（殼體座標）：感測器左側、排針上方
 
-// ---------- Sensirion SEN63C ----------
-// 外形依 SEN6x datasheet：55.5 x 25.6 x 21.0
-// 擺放：長邊 55.5 沿 Z（直立），25.6 沿 X，21.0 沿 Y（深）
-// 進/出氣口位於長邊的一個端面，朝下 → 殼體底部開進出氣槽。
-sen_l      = 55.5;  // [MEASURE]
-sen_w      = 25.6;  // [MEASURE]
-sen_t      = 21.0;  // [MEASURE]
-sen_off_x  = 0.0;   // 感測器中心相對殼體中心
-sen_port_split = 12.8; // [MEASURE] 端面上進氣/出氣分界（沿 X，從感測器左緣量）
-sen_wall_gap = 1.5;    // 感測器端面與底壁間隙（放 1.5 mm 泡棉墊，中間割開分隔進出氣）
-sen_back_gap = 1.0;    // 感測器背面到背蓋內面
-back_t     = 1.8;      // 背蓋厚
+// ---------- Sensirion SEN6x / SEN63C（STEP 模型） ----------
+// STEP 座標：X 長 55.2、Y 深 21.3（y=0 為開口面）、Z 寬 25.6
+// 擺放：長邊直立（STEP -X → 殼體 +Z），開口面朝背蓋，連接器在上半、風扇在下半
+sen_l = 55.2;
+sen_w = 25.6;
+sen_t = 21.3;
+sen_off_x = 0.0;
+sen_face_gap = 1.5;   // 開口面到背蓋內面：放 1.5 mm 泡棉墊
+// 開口面上的特徵（STEP 座標 x, z）
+sen_fan_c  = [14.75, 0];  // 圓形風扇開口中心
+sen_fan_r  = 9.2;
+sen_split_x = 4.75;       // 風扇區 / 連接器區的分界（STEP x）
+sen_groove_x = [-16, 4];  // 連接器凹槽 + 側面走線槽範圍（STEP x）
+sen_stl = "models/sen6x.stl";
+
+back_t = 1.8;
 
 // ---------- 通風 ----------
 slot_w      = 1.6;
 slot_pitch  = 3.2;
-port_fin    = 2.5;   // 底部外側分隔鰭片高度（降低出氣回流）
-top_vents   = true;  // 電子艙頂部排氣
-bottom_vents = true; // 電子艙底部進氣
+port_fin    = 2.0;   // 背蓋外側，進/出氣之間的分隔鰭片
+top_vents   = true;
+bottom_vents = true;
 
 // ---------- 底座 ----------
-// USB-C 從底部出線：底座下方留空間，建議使用 90° 彎頭 USB-C 線，從後方出線。
-base_tilt   = 8;     // 往後傾角（度）
-base_clear  = 14;    // 殼體底部到底座底板的淨空（容納彎頭 USB-C + 進氣）
+base_tilt   = 8;
+base_clear  = 14;    // 底部淨空：90° 彎頭 USB-C
 base_floor  = 2;
-base_margin = 2.5;   // 底座比外殼大出的邊
-base_pocket = 3;     // 外殼插入深度
+base_margin = 2.5;
+base_pocket = 3;

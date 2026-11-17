@@ -2,12 +2,12 @@
 //  vindstyrka_case.scad — 直立式空氣品質監測器外殼（緊貼螢幕邊框）
 //  Waveshare ESP32-S3-Touch-LCD-2.8B + Sensirion SEN63C
 //
-//  由前到後：正面板 → 螢幕/主板 → 隔熱夾層 → SEN63C → 背蓋
+//  由前到後：正面板 → 螢幕/主板 → 隔熱夾層 → SEN63C（開口面朝後）→ 背蓋
 //
 //  零件：
-//    body()        主殼體（正面螢幕窗、側壁、USB-C 孔、通風槽、背蓋螺絲柱）
+//    body()        主殼體（正面螢幕窗、USB-C 孔、側按鍵孔、散熱槽、背蓋螺絲柱）
 //    divider()     隔熱夾層（雙層牆 + 封閉空氣層，前方壓柱壓住 PCB）
-//    back_cover()  背蓋（感測器定位框、壓柱壓住夾層）
+//    back_cover()  背蓋（感測器座、進/出氣格柵與分隔肋、壓柱壓住夾層）
 //    base()        傾斜底座（底部淨空給 USB-C 彎頭線與進氣）
 //    assembly()    組裝預覽（含開發板與感測器模型）
 //
@@ -36,24 +36,35 @@ y_pcb1  = front_t + lcd_t + pcb_t;   // PCB 背面
 y_comp1 = y_pcb1 + comp_h;           // 最高元件
 y_div0  = y_comp1 + div_gap;         // 夾層前面
 y_div1  = y_div0 + div_t;            // 夾層背面
-y_sen0  = y_div1 + 0.3;              // 感測器前面
-outer_d = y_sen0 + sen_t + sen_back_gap;   // 殼體深（不含背蓋）
+y_sen0  = y_div1 + 0.3;              // 感測器背面（logo 面，貼夾層）
+y_face  = y_sen0 + sen_t;            // 感測器開口面
+outer_d = y_face + sen_face_gap;     // 殼體深（不含背蓋）
 total_d = outer_d + back_t;
 
-sen_x0 = outer_w/2 + sen_off_x - sen_w/2;
-sen_z0 = wall + sen_wall_gap;
-sen_split_x = sen_x0 + sen_port_split;
+sen_cx = outer_w/2 + sen_off_x;
+sen_x0 = sen_cx - sen_w/2;
+sen_z0 = wall + 1.5;                 // 感測器靠下（風扇在下半部）
+// STEP 開口面座標 (x, z) → 殼體 (X, Z)
+function sen_pt(x, z) = [sen_cx - z, sen_z0 + sen_l/2 - x];
+fan_c   = sen_pt(sen_fan_c[0], sen_fan_c[1]);
+z_split = sen_pt(sen_split_x, 0)[1];
+groove_z = [sen_pt(sen_groove_x[1], 0)[1], sen_pt(sen_groove_x[0], 0)[1]];
 
-usb_x = board_cx + usb_off_x;
+// PCB 座標 → 殼體座標
+function pcb_pt(p) = [bx0 + pcb_off_x + p[0], bz0 + pcb_off_z + p[1]];
+
+usb_x = bx0 + pcb_off_x + usb_pcb_x;
 usb_y = y_pcb1 + usb_rec_h/2;
 
-// 背蓋螺絲柱（四個內角，只在最後 boss_depth 深度內）
+// 背蓋螺絲柱：左右側壁各兩個，只在最後 boss_depth 深度內
 bc = wall + boss_d/2 - 0.2;
-screw_pts = [[bc, bc], [outer_w - bc, bc], [bc, outer_h - bc], [outer_w - bc, outer_h - bc]];
-notch = wall + boss_d + tol;         // 夾層四角讓開螺絲柱的缺角（從外緣量）
+boss_z = [outer_h*0.28, outer_h*0.72];
+screw_pts = [for (z = boss_z) each [[bc, z], [outer_w - bc, z]]];
+notch = wall + boss_d + tol;         // 夾層讓開螺絲柱的缺口深度（從外緣量）
 
-// 背蓋 → 夾層 的壓柱（感測器左右兩側）
-cover_posts = [[(wall + sen_x0)/2, outer_h/2], [(sen_x0 + sen_w + outer_w - wall)/2, outer_h/2]];
+// 背蓋 → 夾層 的壓柱（感測器左右兩側，上下各一）
+cover_posts = [for (x = [(wall + sen_x0)/2, (sen_x0 + sen_w + outer_w - wall)/2],
+                    z = [outer_h*0.14, outer_h*0.9]) [x, z]];
 
 // 底座抬升量
 base_lift = base_floor + total_d*sin(base_tilt) + base_clear*cos(base_tilt);
@@ -107,11 +118,15 @@ module usb_cutout() {
     translate([usb_x - usb_relief_w/2, usb_y - usb_relief_h/2, -1]) cube([usb_relief_w, usb_relief_h, usb_relief_d + 1]);
 }
 
-// 感測器進/出氣槽（底壁，感測器端面正下方）
-module port_vents() {
-    ya = y_sen0 + 2; yb = y_sen0 + sen_t - 2;
-    slot_row(sen_x0 + 1, sen_split_x - 1.2, ya, yb, -1, wall + 2);            // 進氣
-    slot_row(sen_split_x + 1.2, sen_x0 + sen_w - 1, ya, yb, -1, wall + 2);    // 出氣
+// 右側壁：RESET / BOOT 迴紋針孔、電源開關槽
+module side_access() {
+    y = y_pcb1 + side_y;
+    for (z = [btn_reset_z, btn_boot_z])
+        translate([outer_w - wall - 1, y, pcb_pt([0, z])[1]]) rotate([0, 90, 0])
+            cylinder(d = side_btn_d, h = wall + 2);
+    z0 = pcb_pt([0, sw_pwr_z0])[1] - 0.8;
+    z1 = pcb_pt([0, sw_pwr_z1])[1] + 0.8;
+    translate([outer_w - wall - 1, y - 1.2, z0]) cube([wall + 2, 2.4, z1 - z0]);
 }
 
 // 電子艙散熱槽（PCB 背面與夾層之間的風道，底進頂出）
@@ -133,17 +148,12 @@ module screw_bosses() {
             hull() {
                 y_cyl(p[0], p[1], boss_d, outer_d - boss_depth, boss_depth);
                 translate([p[0] < outer_w/2 ? 0 : outer_w - wall - 0.5, outer_d - boss_depth,
-                           p[1] < outer_h/2 ? 0 : outer_h - wall - 0.5])
-                    cube([wall + 0.5, boss_depth, wall + 0.5]);
+                           p[1] - boss_d/2])
+                    cube([wall + 0.5, boss_depth, boss_d]);
             }
             y_cyl(p[0], p[1], screw_d, outer_d - boss_depth - 1, boss_depth + 2);
         }
     }
-}
-
-// 底部外側分隔鰭片：把進氣與出氣分開
-module port_fin() {
-    translate([sen_split_x - 0.6, y_sen0 + 1, -port_fin]) cube([1.2, sen_t - 2, port_fin + 0.01]);
 }
 
 module body() {
@@ -154,11 +164,10 @@ module body() {
                 cavity();
             }
             screw_bosses();
-            port_fin();
         }
         screen_window();
         usb_cutout();
-        port_vents();
+        side_access();
         board_vents();
     }
 }
@@ -174,14 +183,14 @@ module divider_outline(y0, d, inset = 0) {
         // 讓開背蓋螺絲柱
         for (p = screw_pts)
             translate([p[0] < outer_w/2 ? -1 : outer_w - notch - inset, y0 - 1,
-                       p[1] < outer_h/2 ? -1 : outer_h - notch - inset])
-                cube([notch + 1 + inset, d + 2, notch + 1 + inset]);
+                       p[1] - boss_d/2 - tol - 0.3 - inset])
+                cube([notch + 1 + inset, d + 2, boss_d + 2*tol + 0.6 + 2*inset]);
     }
 }
 
 module cable_hole_shape(grow = 0, y0 = 0, d = 100) {
-    translate([outer_w/2 + cable_hole_x_off - cable_hole[0]/2 - grow, y0,
-               cable_hole_z - cable_hole[1]/2 - grow])
+    translate([cable_hole_xz[0] - cable_hole[0]/2 - grow, y0,
+               cable_hole_xz[1] - cable_hole[1]/2 - grow])
         cube([cable_hole[0] + 2*grow, d, cable_hole[1] + 2*grow]);
 }
 
@@ -190,9 +199,9 @@ module divider() {
         union() {
             divider_outline(y_div0, div_t);
             // 前方壓柱：壓住 PCB 背面
-            for (p = pcb_posts) {
-                y_cyl(bx0 + p[0], bz0 + p[1], post_d, y_pcb1, y_div0 - y_pcb1 + 0.01);
-                if (use_pins) y_cyl(bx0 + p[0], bz0 + p[1], pin_d, y_pcb1 - 1.5, 1.6);
+            for (h = mount_holes) let (p = pcb_pt(h)) {
+                y_cyl(p[0], p[1], post_d, y_pcb1, y_div0 - y_pcb1 + 0.01);
+                if (use_pins) y_cyl(p[0], p[1], pin_d, y_pcb1 - 1.5, 1.6);
             }
         }
         // 封閉空氣層（保留支撐柱、邊框與穿線孔周圍）
@@ -202,7 +211,7 @@ module divider() {
                  z = [wall + 6 : div_rib_pitch : outer_h - wall - 4])
                 translate([x - 1, y_div0, z - 1]) cube([2, div_t, 2]);
             cable_hole_shape(2, y_div0 - 1, div_t + 2);
-            for (p = pcb_posts) y_cyl(bx0 + p[0], bz0 + p[1], post_d + 1, y_div0 - 1, div_t + 2);
+            for (h = mount_holes) let (p = pcb_pt(h)) y_cyl(p[0], p[1], post_d + 1, y_div0 - 1, div_t + 2);
             for (p = cover_posts) y_cyl(p[0], p[1], 6, y_div0 - 1, div_t + 2);
         }
         cable_hole_shape(0, y_div0 - 1, div_t + 2);
@@ -212,35 +221,56 @@ module divider() {
 // ---------------------------------------------------------------------
 //  Back cover
 // ---------------------------------------------------------------------
+// 感測器開口面的兩個氣流區：風扇區（下）與連接器側區（上）
+module fan_grille() {
+    intersection() {
+        y_cyl(fan_c[0], fan_c[1], 2*(sen_fan_r - 0.6), outer_d - 1, back_t + 2);
+        for (z = [fan_c[1] - sen_fan_r : slot_pitch : fan_c[1] + sen_fan_r])
+            translate([fan_c[0] - sen_fan_r, outer_d - 1, z - slot_w/2]) cube([2*sen_fan_r, back_t + 2, slot_w]);
+    }
+}
+
+module upper_grille() {
+    z0 = z_split + 2; z1 = sen_z0 + sen_l - 3;
+    for (z = [z0 : slot_pitch : z1 - slot_w])
+        translate([sen_x0 + 3, outer_d - 1, z]) cube([sen_w - 6, back_t + 2, slot_w]);
+}
+
 module back_cover() {
     lip = 1.2; lip_d = 2.0;
-    g = 6; gt = 1.2; gd = 6;   // 感測器定位框：腳長 / 厚 / 深
+    rt = 1.2;                              // 感測器座框厚
+    rh = sen_face_gap + 2.5;               // 座框高度（包住感測器側面 2.5 mm）
     sx0 = sen_x0 - tol; sx1 = sen_x0 + sen_w + tol;
-    sz0 = sen_z0;       sz1 = sen_z0 + sen_l + tol;
+    sz0 = sen_z0 - tol; sz1 = sen_z0 + sen_l + tol;
     difference() {
         union() {
             xz_prism(outer_w, outer_h, corner_r, back_t, outer_d);
-            // 定位唇（上、左、右；底部不做，避免擋住感測器端面）
+            // 定位唇
             difference() {
-                translate([wall + tol, outer_d - lip_d, wall + 4])
-                    cube([inner_w - 2*tol, lip_d + 0.01, inner_h - 4 - tol]);
-                translate([wall + tol + lip, outer_d - lip_d - 1, wall + 3])
-                    cube([inner_w - 2*tol - 2*lip, lip_d + 2, inner_h - 3 - tol - lip]);
+                translate([wall + tol, outer_d - lip_d, wall + tol])
+                    cube([inner_w - 2*tol, lip_d + 0.01, inner_h - 2*tol]);
+                translate([wall + tol + lip, outer_d - lip_d - 1, wall + tol + lip])
+                    cube([inner_w - 2*tol - 2*lip, lip_d + 2, inner_h - 2*tol - 2*lip]);
                 for (p = screw_pts)
-                    y_cyl(p[0], p[1], boss_d + 2*tol + 1, outer_d - lip_d - 1, lip_d + 2);
+                    translate([p[0] < outer_w/2 ? -1 : outer_w - notch, outer_d - lip_d - 1, p[1] - boss_d/2 - tol - 0.5])
+                        cube([notch + 1, lip_d + 2, boss_d + 2*tol + 1]);
             }
+            // 感測器座框（四周圍住開口面，壓泡棉密封）
+            difference() {
+                translate([sx0 - rt, outer_d - rh, sz0 - rt]) cube([sx1 - sx0 + 2*rt, rh + 0.01, sz1 - sz0 + 2*rt]);
+                translate([sx0, outer_d - rh - 1, sz0]) cube([sx1 - sx0, rh + 2, sz1 - sz0]);
+                // 左側走線槽缺口（感測器側面的線槽出口）
+                translate([sx0 - rt - 1, outer_d - rh - 1, groove_z[0]]) cube([rt + 2, rh + 2, groove_z[1] - groove_z[0]]);
+            }
+            // 分隔肋：風扇區 / 上方區
+            translate([sx0, outer_d - sen_face_gap, z_split - 0.6]) cube([sx1 - sx0, sen_face_gap + 0.01, 1.2]);
+            // 外側分隔鰭片
+            translate([sx0, total_d - 0.01, z_split - 0.6]) cube([sx1 - sx0, port_fin, 1.2]);
             // 壓柱：壓住夾層
             for (p = cover_posts) y_cyl(p[0], p[1], 5, y_div1, outer_d - y_div1 + 0.01);
-            // 感測器定位框（四角 L 形；下方兩角只做側腳）
-            for (x = [sx0 - gt, sx1]) {
-                translate([x, outer_d - gd, sz0 + 2]) cube([gt, gd + 0.01, g]);
-                translate([x, outer_d - gd, sz1 - g]) cube([gt, gd + 0.01, g + gt]);
-            }
-            for (x = [sx0, sx1 - g]) translate([x, outer_d - gd, sz1]) cube([g, gd + 0.01, gt]);
-            // 感測器背面墊片
-            for (x = [sx0 + 5, sx1 - 9], z = [sz0 + 8, sz1 - 12])
-                translate([x, outer_d - sen_back_gap + 0.1, z]) cube([4, sen_back_gap, 4]);
         }
+        fan_grille();
+        upper_grille();
         // 螺絲孔 + 沉頭
         for (p = screw_pts) {
             y_cyl(p[0], p[1], screw_clear, outer_d - 1, back_t + 2);
@@ -282,12 +312,18 @@ module base() {
 // ---------------------------------------------------------------------
 module board_in_case() { translate([bx0, by0, bz0]) esp32s3_lcd28b(); }
 
-module sensor_dummy() {
-    color("WhiteSmoke") translate([sen_x0, y_sen0, sen_z0]) cube([sen_w, sen_t, sen_l]);
-    // 進/出氣口位置示意
-    color("OrangeRed")  translate([sen_x0 + 1, y_sen0 + 2, sen_z0 - 0.1]) cube([sen_port_split - 2, sen_t - 4, 0.2]);
-    color("RoyalBlue")  translate([sen_split_x + 1, y_sen0 + 2, sen_z0 - 0.1]) cube([sen_w - sen_port_split - 2, sen_t - 4, 0.2]);
+// SEN6x STEP → 殼體座標：STEP x → -Z、y → -Y（開口面朝後）、z → -X
+module sensor_place() {
+    multmatrix([[0, 0, -1, sen_cx], [0, -1, 0, y_face], [-1, 0, 0, sen_z0 + sen_l/2], [0, 0, 0, 1]])
+        children();
 }
+
+module sensor_model() { color("SlateGray") sensor_place() import(sen_stl); }
+
+// 干涉檢查用外形方塊
+module sensor_box() { translate([sen_x0, y_sen0, sen_z0]) cube([sen_w, sen_t, sen_l]); }
+
+module sensor_dummy() { sensor_model(); }
 
 module assembly(explode = 0, with_base = true, show_body = true) {
     module case_parts() {

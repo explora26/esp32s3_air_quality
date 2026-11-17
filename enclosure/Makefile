@@ -41,7 +41,7 @@ png/assembly_exploded.png: assembly.scad $(DEPS)
 png/section.png: section.scad $(DEPS)
 	@mkdir -p png
 	$(XVFB) $(OPENSCAD) --imgsize=1200,1200 --colorscheme=Tomorrow \
-		--camera=27,21,38,70,0,55,230 -o $@ $<
+		--camera=28,22,38,70,0,55,240 -o $@ $<
 
 png/board.png: board_esp32s3_lcd28b.scad params.scad
 	@mkdir -p png
