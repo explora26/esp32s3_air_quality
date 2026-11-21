@@ -53,7 +53,8 @@
 | 2 | GND | 4 | pin 23 | G |
 | 5、6 | — | 不接 | — | — |
 
-- JST GH 腳位依 SEN6x datasheet 確認後再壓線 [VERIFY]；J7 這四腳在同一排，絲印由上而下就是 `SCL SDA 3V3 G`。
+- JST GH 腳位依 SEN6x datasheet 確認後再壓線 [VERIFY]；J7 這四腳在同一排（板子背面、靠 PCB 上緣那一端），
+  絲印由上而下是 `G 3V3 SDA SCL`（pin 23 → 17），杜邦頭插反會把 3V3 接到 SCL，插之前對照絲印。
 - 建議線長 **10 cm**：從排母（感測器左上方）往下沿感測器左側，接到感測器左側走線槽的連接器。
 - 外殼空間：排母 4.0 + 公排針塑膠 2.5 + 杜邦外殼約 14 mm，出線處在離外殼正面約 27.4 mm，
   背蓋內面在 39.5 mm，有約 7 mm 可以彎線；夾層的穿線槽（6 × 32 mm）正對排母，杜邦頭直接穿過。
@@ -95,8 +96,12 @@ TCA9554 擴充腳（EXIO）用途：P0 LCD_RST、P1 TP_RST、P2 LCD_CS、P3 SD_C
 - PCB 背面最高的是四個 M2 銅柱（實測 4.2 mm），外殼以此計算；夾層直接鎖在銅柱上。
 - SEN63C 線材：J7 插一排 1x4 公排針，再插杜邦 1x4 母頭（見「SEN63C 連接線」）。夾層在排母正後方開了穿線槽，杜邦頭會穿過夾層，
   伸進感測器左側的空間，不需要焊線。
-- 側邊 RESET / BOOT 按鍵與電源開關在正面看的**右側**，外殼右側壁有 RESET / BOOT 鍵帽（`enclosure/parts/button_cap.scad`）與電源開關撥動槽。
-  [VERIFY] 側按鍵按壓面超出 PCB 邊緣的距離（`btn_face_out`，預設 0.5 mm）會影響鍵帽按桿長度。
+- 側邊 RESET / BOOT 按鍵與電源開關在正面看的**右側**，外殼右側壁有 RESET / BOOT 鍵帽（`enclosure/parts/button_cap.scad`）
+  與電源開關撥桿套（`enclosure/parts/switch_slider.scad`）。
+  - 尺寸圖的 49.85 / 40.00 是按鍵**下緣**、15.53 是開關本體**上緣**；鍵帽與撥桿套以照片推得的中心定位：
+    RESET 52.1、BOOT 42.2、開關撥桿 10.4（OFF，往上 2 mm 為 ON），皆從 PCB 下緣起算 [VERIFY]。
+  - [VERIFY] 側按鍵按壓面超出 PCB 邊緣的距離（`btn_face_out`，預設 0.5 mm）、撥桿超出 PCB 邊緣的距離（`sw_knob_out`，預設 1.3 mm）
+    與撥桿行程（`sw_travel`，預設 2 mm）。
 
 ## 機構 / 熱設計
 

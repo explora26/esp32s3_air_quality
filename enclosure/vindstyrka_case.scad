@@ -65,7 +65,7 @@ screw_pts = [for (z = boss_z) each [[bc, z], [outer_w - bc, z]]];
 notch = wall + boss_d + tol;         // 夾層讓開螺絲柱的缺口深度（從外緣量）
 
 // 夾層固定螺絲柱位置（左右側壁內側各兩個）
-div_boss_pts = [for (x = [div_boss_inset, outer_w - div_boss_inset], z = div_boss_z) [x, z]];
+div_boss_pts = concat([for (z = div_boss_z_l) [div_boss_inset, z]], [for (z = div_boss_z_r) [outer_w - div_boss_inset, z]]);
 div_boss_y0  = y_pcb1 + 0.3;        // 螺絲柱前端：PCB 背面後方 0.3 mm（不碰 PCB）
 
 // 底座抬升量
@@ -165,9 +165,36 @@ module side_access() {
     for (z = [btn_reset_z, btn_boot_z])
         translate([outer_w - wall - 1, y, pcb_pt([0, z])[1]]) rotate([0, 90, 0])
             cylinder(d = btn_hole_d, h = wall + 2);
-    z0 = pcb_pt([0, sw_pwr_z0])[1] - 0.8;
-    z1 = pcb_pt([0, sw_pwr_z1])[1] + 0.8;
-    translate([outer_w - wall - 1, y - 1.2, z0]) cube([wall + 2, 2.4, z1 - z0]);
+    // 電源開關撥桿套的滑槽
+    zc = pcb_pt([0, sw_knob_z])[1];
+    translate([outer_w - wall - 1, y - sl_stem/2 - 0.2, zc - sl_stem/2 - 0.2])
+        cube([wall + 2, sl_stem + 0.4, sw_travel + sl_stem + 0.4]);
+}
+
+// 電源開關撥桿套（組裝位置、OFF 位置）：XZ 平面輪廓沿 Y 擠出 sl_stem，可平放列印
+knob_tip_x = bx0 + pcb_off_x + pcb_w + sw_knob_out;
+module switch_slider_2d() {
+    zc = 0;
+    gap = sw_knob_w/2 + 0.15;
+    // 外露桿（端面小倒角）
+    polygon([[btn_wall_in - 0.01, -sl_stem/2], [outer_w + sl_protrude - 0.3, -sl_stem/2],
+             [outer_w + sl_protrude, -sl_stem/2 + 0.3], [outer_w + sl_protrude, sl_stem/2 - 0.3],
+             [outer_w + sl_protrude - 0.3, sl_stem/2], [btn_wall_in - 0.01, sl_stem/2]]);
+    // 內側擋片
+    translate([btn_wall_in - sl_plate_t, -sl_stem/2 - 1.2]) square([sl_plate_t, sl_stem + sw_travel + 2.4]);
+    // 叉口兩齒（夾住撥桿）
+    for (s = [-1, 1])
+        translate([knob_tip_x - sl_reach, s > 0 ? gap : -gap - sl_tine_t])
+            square([btn_wall_in - sl_plate_t - knob_tip_x + sl_reach + 0.01, sl_tine_t]);
+}
+
+module switch_slider() {
+    // 2D 的 (x, y) → 殼體 (X, Z)，沿 Y 擠出
+    translate([0, sl_stem/2, 0]) rotate([90, 0, 0]) linear_extrude(sl_stem) switch_slider_2d();
+}
+
+module switch_slider_in_case() {
+    translate([0, y_pcb1 + side_y, pcb_pt([0, sw_knob_z])[1]]) switch_slider();
 }
 
 // 電子艙散熱槽（PCB 背面與夾層之間的風道，底進頂出）
@@ -427,7 +454,7 @@ module assembly(explode = 0, with_base = true, show_body = true) {
         translate([0, explode*ex_sensor,  0]) sensor_dummy();
         translate([0, explode*ex_gasket,  0]) color("Gold") render() gasket();
         translate([0, explode*ex_cover,   0]) color("Tan") render() back_cover();
-        translate([explode*15, 0, 0]) color("DimGray") button_caps_in_case();
+        translate([explode*15, 0, 0]) color("DimGray") { button_caps_in_case(); switch_slider_in_case(); }
     }
     if (with_base) {
         color("BurlyWood") translate([0, 0, explode*ex_base]) render() base();

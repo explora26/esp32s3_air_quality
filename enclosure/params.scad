@@ -64,11 +64,22 @@ usb_relief_w = 12.6;
 usb_relief_d = 1.0;
 usb_relief_h = 7.0;
 
-// 右側邊（正面看）側按鍵 / 開關，高度從 PCB 下緣起算（尺寸圖）
-btn_reset_z = 49.85;
-btn_boot_z  = 40.00;
-sw_pwr_z0   = 15.53;
-sw_pwr_z1   = 21.68;
+// 右側邊（正面看）側按鍵 / 開關，高度從 PCB 下緣起算。
+// 尺寸圖的 49.85 / 40.00 是按鍵「下緣」、15.53 是開關本體「上緣」；
+// 以下中心值由尺寸圖照片比例推得 [MEASURE]
+btn_reset_z = 52.1;    // RESET 按壓面中心
+btn_boot_z  = 42.2;    // BOOT 按壓面中心
+sw_body_z   = [6.9, 15.53];  // 電源開關本體
+sw_knob_z   = 10.4;    // 撥桿中心（OFF 位置；ON 在上方）
+sw_travel   = 2.0;     // [MEASURE] 撥桿行程
+sw_knob_w   = 1.5;     // [MEASURE] 撥桿寬（Z）
+sw_knob_out = 1.3;     // [MEASURE] 撥桿超出 PCB 邊緣的距離
+// 電源開關撥桿套（parts/switch_slider.scad）：從殼內放入，叉口夾住撥桿，外露桿可用手指撥
+sl_stem       = 2.0;   // 外露桿 Y × Z 斷面（正方形）
+sl_protrude   = 1.2;   // 外露桿凸出外殼
+sl_plate_t    = 0.7;   // 內側擋片厚（防止掉出）
+sl_tine_t     = 0.8;   // 叉口齒厚
+sl_reach      = 0.8;   // 叉口與撥桿重疊深度
 // RESET / BOOT 鍵帽（parts/button_cap.scad）：從殼內放入，凸緣卡在側壁內側，按桿頂到側按鍵
 btn_hole_d     = 3.0;   // 側壁開孔
 btn_stem_d     = 2.6;   // 鍵帽外露桿徑
@@ -88,7 +99,8 @@ standoff_d = 3.9;   // 實測：圓形銅柱外徑（夾層墊柱 Ø4.5 蓋住�
 div_screw_clear = 2.4;  // M2 螺絲通孔：夾層以 4 顆 M2 x 6 鎖在銅柱上
 // 夾層固定螺絲柱：在側壁內側、夾層正前方，夾層用 4 顆 M2 x 8 自攻螺絲從背面鎖入
 div_boss_inset = 4.3;   // 螺絲柱中心距外殼外側面
-div_boss_z     = [14, 62];  // 避開側邊按鍵、電源開關、銅柱與連接器
+div_boss_z_l   = [14, 62];  // 左側：避開銅柱、排母、MX1.25 連接器
+div_boss_z_r   = [28, 62];  // 右側：避開電源開關撥桿套、RESET / BOOT 鍵帽
 div_boss_d     = 5.0;
 div_boss_pilot = 1.6;   // M2 自攻導孔
 
