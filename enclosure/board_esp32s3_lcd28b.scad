@@ -46,10 +46,10 @@ module esp32s3_lcd28b(show_holes = true) {
         }
         for (p = board_parts)
             color(p[6]) translate([p[1], lcd_t + pcb_t, p[2]]) cube([p[3], p[5], p[4]]);
-        // M2 銅柱
+        // M2 銅柱（圓柱）
         for (h = mount_holes)
             color("Goldenrod") translate([h[0], lcd_t + pcb_t, h[1]]) rotate([-90, 0, 0])
-                cylinder(d = standoff_d, h = standoff_h, $fn = 6);
+                cylinder(d = standoff_d, h = standoff_h);
         // USB-C 母座（下緣）
         color("Silver") translate([usb_pcb_x - usb_rec_w/2, lcd_t + pcb_t, -0.4])
             cube([usb_rec_w, usb_rec_h, usb_rec_l]);
