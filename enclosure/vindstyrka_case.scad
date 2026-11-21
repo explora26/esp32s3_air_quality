@@ -125,22 +125,33 @@ module outer_shell_solid() {
     }
 }
 
+// USB-C 凹槽在殼內的薄壁盒（凹槽底 + 四周），LCD 面板下方那段（y < lcd_t）只做到凹槽底高度
+module usb_pocket_shell() {
+    pw = usb_pocket[0]; pd = usb_pocket[1]; t = usb_pocket_wall; zf = usb_pocket_floor;
+    difference() {
+        translate([usb_x - pw/2 - t, usb_y - pd/2 - t, wall - 0.01]) cube([pw + 2*t, pd + 2*t, zf + t - wall + 0.01]);
+        translate([usb_x - pw/2 - t - 1, usb_y - pd/2 - t - 1, zf]) cube([pw + 2*t + 2, lcd_t - (usb_y - pd/2 - t) + 1, t + 1]);
+    }
+}
+
 module usb_cutout() {
-    translate([usb_x - usb_hole_w/2, usb_y - usb_hole_h/2, -1]) cube([usb_hole_w, usb_hole_h, wall + 2]);
-    translate([usb_x - usb_relief_w/2, usb_y - usb_relief_h/2, -1]) cube([usb_relief_w, usb_relief_h, usb_relief_d + 1]);
+    pw = usb_pocket[0]; pd = usb_pocket[1]; zf = usb_pocket_floor;
+    translate([usb_x - pw/2, usb_y - pd/2, -1]) cube([pw, pd, zf + 1]);
+    translate([usb_x - usb_hole_w/2, usb_y - usb_hole_h/2, -1]) cube([usb_hole_w, usb_hole_h, zf + usb_pocket_wall + 2]);
 }
 
 // 右側壁：RESET / BOOT 迴紋針孔、電源開關槽
 // RESET / BOOT 鍵帽（組裝位置，軸向 +X）
 btn_face_x = bx0 + pcb_off_x + pcb_w + btn_face_out;   // 側按鍵按壓面
 btn_wall_in = outer_w - wall;                          // 側壁內側面
-module button_cap() {
+module button_cap(extra = 0, marks = 0) {
     flat = 0.3;    // 側邊削平，方便橫躺列印
+    x0 = btn_face_x + btn_pretravel - extra;   // 按桿前端
     difference() {
         union() {
             // 內側按桿
-            translate([btn_face_x + btn_pretravel, 0, 0]) rotate([0, 90, 0])
-                cylinder(d = btn_nub_d, h = btn_wall_in - btn_flange_t - btn_face_x - btn_pretravel + 0.01);
+            translate([x0, 0, 0]) rotate([0, 90, 0])
+                cylinder(d = btn_nub_d, h = btn_wall_in - btn_flange_t - x0 + 0.01);
             // 凸緣
             translate([btn_wall_in - btn_flange_t, 0, 0]) rotate([0, 90, 0])
                 cylinder(d = btn_flange_d, h = btn_flange_t);
@@ -151,7 +162,11 @@ module button_cap() {
                 cylinder(d1 = btn_stem_d, d2 = btn_stem_d - 0.8, h = 0.4);
         }
         // 削平一側（-Y 側）
-        translate([btn_face_x - 1, -btn_flange_d/2 - 1, -btn_flange_d]) cube([20, 1 + flat, 2*btn_flange_d]);
+        translate([x0 - 1, -btn_flange_d/2 - 1, -btn_flange_d]) cube([20, 1 + flat, 2*btn_flange_d]);
+        // 辨識缺口：凸緣外緣 marks 個小缺口
+        for (i = [0 : marks - 1]) if (marks > 0)
+            rotate([30*i - 30*(marks - 1)/2, 0, 0])
+                translate([btn_wall_in - btn_flange_t - 0.01, -0.35, btn_flange_d/2 - 0.5]) cube([btn_flange_t + 0.02, 0.7, 1]);
     }
 }
 
@@ -165,12 +180,20 @@ module side_access() {
     for (z = [btn_reset_z, btn_boot_z])
         translate([outer_w - wall - 1, y, pcb_pt([0, z])[1]]) rotate([0, 90, 0])
             cylinder(d = btn_hole_d, h = wall + 2);
-    // microSD 卡窗：貫穿側壁的圓角長方窗
+    // microSD：側壁外側斜邊凹槽 + 凹槽底的卡片插槽
     sd_zc = pcb_pt([0, sd_z])[1];
+    sd_yc = lcd_t - sd_slot_t/2;
+    d = sd_pocket_d;
+    hull() {
+        translate([outer_w - d, sd_pocket_y - sd_pocket[1]/2, sd_zc - sd_pocket[0]/2])
+            cube([0.01, sd_pocket[1], sd_pocket[0]]);
+        translate([outer_w, sd_pocket_y - sd_pocket[1]/2 - d, sd_zc - sd_pocket[0]/2 - d])
+            cube([1, sd_pocket[1] + 2*d, sd_pocket[0] + 2*d]);
+    }
     translate([outer_w - wall - 1, 0, 0])
-        hull() for (y = [sd_win_y[0] + sd_win_r, sd_win_y[1] - sd_win_r],
-                    z = [sd_zc - sd_win_w/2 + sd_win_r, sd_zc + sd_win_w/2 - sd_win_r])
-            translate([0, y, z]) rotate([0, 90, 0]) cylinder(r = sd_win_r, h = wall + 2);
+        hull() for (s = [-1, 1])
+            translate([0, sd_yc, sd_zc + s*(sd_slot_hole[0] - sd_slot_hole[1])/2]) rotate([0, 90, 0])
+                cylinder(d = sd_slot_hole[1], h = wall + 2);
     // 電源開關撥桿套的滑槽
     zc = pcb_pt([0, sw_knob_z])[1];
     translate([outer_w - wall - 1, y - sl_stem/2 - 0.2, zc - sl_stem/2 - 0.2])
@@ -209,7 +232,7 @@ module board_vents() {
     if (top_vents)
         slot_row(wall + 4, outer_w - wall - 4, ya, yb, outer_h - wall - 1, wall + 2);
     if (bottom_vents) {
-        gap = usb_relief_w/2 + 1.5;
+        gap = usb_pocket[0]/2 + usb_pocket_wall + 1.5;
         slot_row(wall + 4, usb_x - gap, ya, yb, -1, wall + 2);
         slot_row(usb_x + gap, outer_w - wall - 4, ya, yb, -1, wall + 2);
     }
@@ -268,6 +291,7 @@ module body(with_divider_bosses = true) {
             }
             glass_ledge();
             screw_bosses();
+            usb_pocket_shell();
             if (with_divider_bosses) divider_bosses();
         }
         usb_cutout();
@@ -285,6 +309,9 @@ module divider_outline(y0, d, inset = 0) {
     z0 = wall + tol + inset; z1 = outer_h - wall - tol - inset;
     difference() {
         translate([x0, 0, z0]) xz_prism(x1 - x0, z1 - z0, max(glass_r - inset, 0.3), d, y0);
+        // 讓開底部 USB-C 凹槽薄壁
+        translate([usb_x - usb_pocket[0]/2 - usb_pocket_wall - 0.4, y0 - 1, -1])
+            cube([usb_pocket[0] + 2*usb_pocket_wall + 0.8, d + 2, usb_pocket_floor + usb_pocket_wall + 0.4 + 1 - inset]);
         // 讓開背蓋螺絲柱
         for (p = screw_pts)
             translate([p[0] < outer_w/2 ? -1 : outer_w - notch - inset, y0 - 1,

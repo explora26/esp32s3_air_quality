@@ -3,7 +3,7 @@
 // 列印方向：正面朝下（與主殼體相同）
 // 測試：主板從正面放入 → 確認 USB-C 線插得進去、鍵帽能按到按鍵、撥桿套能撥動開關、SD 卡能插拔
 include <../vindstyrka_case.scad>
-fit_depth = 12.5;
+fit_depth = 14;    // 含底部 USB-C 凹槽薄壁（到 y ≈ 13.3）
 rotate([90, 0, 0])
     intersection() {
         body(with_divider_bosses = false);
