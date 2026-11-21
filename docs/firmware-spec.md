@@ -7,8 +7,8 @@
 
 | 項目 | 說明 |
 |---|---|
-| 介面 | 獨立 I²C 匯流排（I2C1），100 kHz，位址 0x6B（全部位址見 [hardware.md](hardware.md#i²c-匯流排規劃--注意位址衝突)） |
-| 開機自檢 | 掃描兩組 I²C，比對預期位址（觸控、TCA9554、PCF85063、QMI8658、SEN63C）；缺少時記錄 log 並在 UI 顯示 |
+| 介面 | 獨立 I²C 匯流排 I2C1：SCL GPIO43、SDA GPIO44，100 kHz，位址 0x6B；console 改用 USB Serial/JTAG（全部位址見 [hardware.md](hardware.md#i²c-匯流排規劃--注意位址衝突)） |
+| 開機自檢 | 掃描兩組 I²C，比對預期位址（I2C0 GPIO7/15：TCA9554 0x20、PCF85063 0x51、QMI8658 0x6B、觸控；I2C1：SEN63C 0x6B）；缺少時記錄 log 並在 UI 顯示 |
 | 啟動 | 上電後 `start_continuous_measurement`，等待 data-ready |
 | 取樣 | 每 1 s 讀一次 `read_measured_values`（PM1.0/2.5/4.0/10、RH、T、CO₂） |
 | 暖機 | PM 開機約 30 s 後穩定，CO₂ 需要更久；暖機期間 UI 顯示「暖機中」 |

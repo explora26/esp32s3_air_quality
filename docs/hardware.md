@@ -13,7 +13,7 @@
 | 4.7 kΩ 電阻 ×2（視需要） | I²C pull-up |
 | M2.5 × 6 mm 自攻螺絲 ×4 | 背蓋固定 |
 | M2 × 6 mm 螺絲 ×4 | 夾層鎖到 PCB 背面的 M2 銅柱 |
-| 杜邦公頭線 | SEN63C JST-GH → 2x13 排母 |
+| 杜邦公頭線 | SEN63C JST-GH → 2x12 排母 J7 |
 | 1.5 mm 泡棉或 TPU 密封墊 | 感測器進/出氣面密封（`enclosure/parts/gasket.scad`） |
 | 1 mm 泡棉 | 感測器與夾層之間減振、夾層穿線孔密封 |
 | 0.2 mm 雙面膠（3M VHB 等） | 觸控玻璃背面黑邊黏在外殼承台上（iPad 式平貼） |
@@ -23,56 +23,60 @@
 
 | Pin | 訊號 | 接到 |
 |---|---|---|
-| 1 | VDD (3.3 V) | 板子 3V3 |
-| 2 | GND | 板子 GND |
-| 3 | SDA | 第二組 I²C 的 SDA（見下方） |
-| 4 | SCL | 第二組 I²C 的 SCL |
+| 1 | VDD (3.3 V) | J7 pin 21 / 22（3V3） |
+| 2 | GND | J7 pin 23 / 24（GND） |
+| 3 | SDA | J7 pin 20（GPIO44） |
+| 4 | SCL | J7 pin 18（GPIO43） |
 | 5 | NC / DNC | 不接 |
 | 6 | NC / DNC | 不接 |
 
 - I²C 位址：**0x6B**
 - I²C 速度：100 kHz（標準模式）
-- SEN6x 本身沒有 I²C pull-up，匯流排上必須有（板上 I²C 排針若已有 pull-up 則不需外加）。
+- I2C1（GPIO43/44）板上**沒有** pull-up：請在線上加 4.7 kΩ 上拉到 3V3（SDA、SCL 各一顆），
+  或至少開啟 ESP32 內部上拉（約 45 kΩ，僅適合短線 100 kHz）。
 - 供電：3.3 V。風扇與 CO₂ 量測運作時會有約百 mA 等級的電流峰值 [VERIFY datasheet]，
   請確認板上 3.3 V LDO 的餘量（背光 + Wi-Fi 峰值 + 感測器）。若遇到重置或 Wi-Fi 斷線，
   在感測器 VDD 端靠近接頭並聯 47–100 µF 電容。
 
 ## I²C 匯流排規劃 — 注意位址衝突
 
-板上已有數個 I²C 裝置。位址依晶片 datasheet 預設值與 Waveshare 同系列板常見接法整理，
-標 [VERIFY] 的請以實機掃描確認：
+依 Waveshare 原理圖（ESP32-S3-Touch-LCD-2.8B schematic）：板上**只有一組 I²C**，
+SCL = **GPIO7**、SDA = **GPIO15**（R34/R35 10 kΩ 上拉），觸控、IMU、RTC、IO 擴充、
+SH1.0 I²C 連接器（J10）與排母 J7 pin 17/19 全部共用這一組。
 
-| 裝置 | 功能 | 7-bit 位址 | 備註 |
+| 裝置 | 功能 | 7-bit 位址 | 依據 |
 |---|---|---|---|
-| GT911 | 觸控控制器 | 0x5D（或 0x14） | 由上電時 INT 腳電位決定 [VERIFY] |
-| TCA9554 | IO 擴充（LCD 重置 / 背光 / 觸控重置等） | 0x20 | A0–A2 接地時；可為 0x20–0x27 [VERIFY] |
-| PCF85063 | RTC | 0x51 | 固定位址 |
-| QMI8658 | 6 軸 IMU | 0x6B（SA0 高）/ 0x6A（SA0 低） | [VERIFY] |
+| TCA9554 (U4) | IO 擴充 | **0x20** | A0（R36 0Ω）/ A1 / A2 皆接 GND |
+| PCF85063 (U7) | RTC | **0x51** | 固定位址 |
+| QMI8658C (U6) | 6 軸 IMU | **0x6B** | SDO/SA0 接 GND → 低位址 0x6B |
+| 觸控 IC（面板 FPC 上，J5） | 觸控 | 0x5D 或 0x14（GT911 時） | 觸控 IC 不在原理圖上；INT 有 10 kΩ 上拉，實際位址取決於驅動的重置時序 [VERIFY] |
 | **SEN63C** | 空品感測器（外接） | **0x6B** | 固定位址 |
 
-**確認方式**：Zephyr 開啟 `CONFIG_I2C_SHELL=y`，在 shell 執行 `i2c scan <bus>`（例如 `i2c scan i2c@60013000`）列出實際位址。
+**SEN63C 與 QMI8658 都是 0x6B，不能接在板上的 I²C（GPIO7/15、J10、J7 pin 17/19）。**
 
-**板上 IMU QMI8658 的常見位址也是 0x6B**，會與 SEN63C 衝突。[VERIFY 板子原理圖上 QMI8658 的 SA0 接法]
+TCA9554 擴充腳（EXIO）用途：P0 LCD_RST、P1 TP_RST、P2 LCD_CS、P3 SD_CS、P4 IMU_INT1、P5 IMU_INT2、P6 RTC_INT、P7 Buzzer。
 
-建議做法：**SEN63C 使用獨立的 I²C 匯流排**（ESP32-S3 有兩個 I²C controller）。
+### SEN63C 使用獨立的 I2C1
 
-| 匯流排 | 用途 | SDA | SCL |
-|---|---|---|---|
-| I2C0 | 板上裝置（觸控、expander、RTC、IMU…） | 依原理圖 | 依原理圖 |
-| I2C1 | SEN63C | `GPIO__` **TODO** | `GPIO__` **TODO** |
+| 匯流排 | 用途 | SCL | SDA | 接點 |
+|---|---|---|---|---|
+| I2C0 | 板上裝置 | GPIO7 | GPIO15 | 板上走線 |
+| I2C1 | SEN63C | **GPIO43** | **GPIO44** | 排母 J7 pin 18 / 20 |
 
-> TODO：從板子外露的 GPIO 排針 / I²C 連接器中，挑兩個**未被 LCD (RGB/SPI)、觸控、SD、音訊、
-> PSRAM（GPIO 33–37 在 Octal PSRAM 機種不可用）、USB (GPIO 19/20)、strapping pin (GPIO 0/3/45/46)**
-> 佔用的腳位填入上表，並同步更新 Zephyr devicetree overlay。
+- GPIO43/44 原本是 UART0（TXD/RXD）。改當 I²C 後，韌體 console / log 改用 **USB Serial/JTAG**
+  （USB-C 直接接 GPIO19/20），不影響燒錄與除錯。
+- 其他外露腳位：GPIO0（BOOT 鍵、strapping）、GPIO4（ADC）、GPIO16（觸控 INT，已佔用）、
+  GPIO19/20（USB）、GPIO33–37（Octal PSRAM 佔用，不可用）。若想保留 UART，可改用 GPIO4 + GPIO0，
+  但 GPIO0 是開機 strapping 腳、按 BOOT 鍵會拉低 SCL，不建議。
 
-若確認 QMI8658 位址不是 0x6B（或不使用 IMU 並可把它停用），也可以直接掛在板上的 I²C 連接器上，
-但仍建議分開，以免 SEN63C 的長線影響觸控的 I²C 穩定性。
+**確認方式**：Zephyr 開啟 `CONFIG_I2C_SHELL=y`，在 shell 對兩組匯流排執行 `i2c scan`，
+I2C0 應看到 0x20、0x51、0x6B 與觸控位址；I2C1 應只看到 0x6B。
 
 ## 開發板上可用的接點（依 Waveshare 尺寸圖）
 
-- 背面 **2x13 排母**（實測高 4.0 mm，正面看位於左側）：絲印包含 `SCL / SDA / 3V3 / G` 與多個 GPIO 編號。
-  [VERIFY] 依原理圖確認排母上的 SCL/SDA 是否與板上 I²C（含 QMI8658）同一組匯流排；
-  若是，SEN63C 請改接排母上其他兩個空閒 GPIO，作為獨立的 I2C1。
+- 背面 **2x12 排母 J7**（實測高 4.0 mm，正面看位於左側）。腳位（原理圖）：
+  1/2 USB_5V、3 VCC、4 BAT、5/6 GND、7 USB D−（IO19）、9 USB D+（IO20）、11 GPIO0、13 GPIO4、15 GPIO16、
+  17 SCL（IO7）、19 SDA（IO15）、8/10/12/14/16 GPIO33–37、18 TXD（IO43）、20 RXD（IO44）、21/22 3V3、23/24 GND。
 - 底邊 **SH1.0 4P I²C 連接器**（`GND 3V3 SDA SCL`）與 **UART 連接器**：開口朝下，
   與殼壁只有約 2.6 mm 間隙，插頭放不進去，**外殼內不使用**。
 - PCB 背面最高的是四個 M2 銅柱（實測 4.2 mm），外殼以此計算；夾層直接鎖在銅柱上。

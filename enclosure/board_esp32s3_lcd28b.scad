@@ -13,7 +13,7 @@ include <params.scad>
 // 背面元件（PCB 座標，正面視角）：[名稱, x, z, 寬X, 高Z, 厚Y, 顏色]
 board_parts = [
     ["ESP32-S3",        18.7, 46.0,  7.0,  7.0, 0.9, "DimGray"],
-    ["2x13 female hdr", header_pcb[0], header_pcb[1], header_pcb[2], header_pcb[3], comp_h, "Black"],
+    ["2x12 female hdr J7", header_pcb[0], header_pcb[1], header_pcb[2], header_pcb[3], comp_h, "Black"],
     ["chip antenna",    32.5, 63.0,  7.0,  2.5, 1.0, "Firebrick"],
     ["LCD FPC conn",    12.7, 28.0, 19.0,  3.4, 2.0, "Ivory"],
     ["touch FPC conn",  37.0, 30.0,  5.0,  4.0, 1.5, "Ivory"],

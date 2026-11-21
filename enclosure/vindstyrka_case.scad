@@ -207,7 +207,7 @@ module divider_outline(y0, d, inset = 0) {
     }
 }
 
-// 夾層穿線槽：對準 2x13 排母
+// 夾層穿線槽：對準 2x12 排母 J7
 hdr0 = pcb_pt([header_pcb[0], header_pcb[1]]);
 module cable_hole_shape(grow = 0, y0 = 0, d = 100) {
     g = grow + cable_slot_margin;
