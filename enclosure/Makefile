@@ -8,7 +8,7 @@ XVFB     := $(shell command -v xvfb-run >/dev/null 2>&1 && echo "xvfb-run -a")
 PARTS    := body divider back_cover base gasket
 DEPS     := params.scad vindstyrka_case.scad board_esp32s3_lcd28b.scad
 
-STLS := $(PARTS:%=stl/%.stl)
+STLS := $(PARTS:%=stl/%.stl) models/esp32s3_lcd28b.stl
 PNGS := $(PARTS:%=png/%.png) png/assembly.png png/assembly_exploded.png png/assembly_back.png png/section.png png/board.png
 
 all: stl png
@@ -17,6 +17,10 @@ png: $(PNGS)
 
 stl/%.stl: parts/%.scad $(DEPS)
 	@mkdir -p stl
+	$(OPENSCAD) -o $@ $<
+
+# 開發板模型（參考用，非列印件）
+models/esp32s3_lcd28b.stl: board_esp32s3_lcd28b.scad params.scad
 	$(OPENSCAD) -o $@ $<
 
 png/%.png: parts/%.scad $(DEPS)

@@ -30,6 +30,7 @@ M2 安裝孔、側按鍵高度）；SEN6x 依 Sensirion STEP 模型（`models/se
 |---|---|
 | `params.scad` | **所有尺寸參數** |
 | `board_esp32s3_lcd28b.scad` | ESP32-S3-Touch-LCD-2.8B 模型（依官方尺寸圖），可單獨開啟 |
+| `models/esp32s3_lcd28b.stl` | 開發板模型 STL（由 `board_esp32s3_lcd28b.scad` 匯出，`make models/esp32s3_lcd28b.stl`）；外形、厚度、銅柱為實測/官方圖，背面小元件位置為估計 |
 | `models/sen6x.stl` | SEN6x 模型（由 Sensirion STEP 轉出，僅用於預覽） |
 | `vindstyrka_case.scad` | 零件 module 定義 |
 | `parts/body.scad` | 主殼體（已轉成列印方向） |
