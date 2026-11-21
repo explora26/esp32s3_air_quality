@@ -25,20 +25,20 @@
 |---|---|---|
 | 1 | VDD (3.3 V) | J7 pin 21 / 22（3V3） |
 | 2 | GND | J7 pin 23 / 24（GND） |
-| 3 | SDA | J7 pin 20（GPIO44） |
-| 4 | SCL | J7 pin 18（GPIO43） |
+| 3 | SDA | J7 pin 19（GPIO15，板上 I²C SDA） |
+| 4 | SCL | J7 pin 17（GPIO7，板上 I²C SCL） |
 | 5 | NC / DNC | 不接 |
 | 6 | NC / DNC | 不接 |
 
 - I²C 位址：**0x6B**
 - I²C 速度：100 kHz（標準模式）
-- I2C1（GPIO43/44）板上**沒有** pull-up：請在線上加 4.7 kΩ 上拉到 3V3（SDA、SCL 各一顆），
-  或至少開啟 ESP32 內部上拉（約 45 kΩ，僅適合短線 100 kHz）。
+- 板上 I²C 已有 R34/R35 10 kΩ 上拉，**不需另加**。
+- SEN63C 只支援 100 kHz，整組匯流排（含觸控）都要設成 100 kHz [VERIFY SEN6x datasheet]。
 - 供電：3.3 V。風扇與 CO₂ 量測運作時會有約百 mA 等級的電流峰值 [VERIFY datasheet]，
   請確認板上 3.3 V LDO 的餘量（背光 + Wi-Fi 峰值 + 感測器）。若遇到重置或 Wi-Fi 斷線，
   在感測器 VDD 端靠近接頭並聯 47–100 µF 電容。
 
-## I²C 匯流排規劃 — 注意位址衝突
+## I²C 匯流排與位址
 
 依 Waveshare 原理圖（ESP32-S3-Touch-LCD-2.8B schematic）：板上**只有一組 I²C**，
 SCL = **GPIO7**、SDA = **GPIO15**（R34/R35 10 kΩ 上拉），觸控、IMU、RTC、IO 擴充、
@@ -48,29 +48,21 @@ SH1.0 I²C 連接器（J10）與排母 J7 pin 17/19 全部共用這一組。
 |---|---|---|---|
 | TCA9554 (U4) | IO 擴充 | **0x20** | A0（R36 0Ω）/ A1 / A2 皆接 GND |
 | PCF85063 (U7) | RTC | **0x51** | 固定位址 |
-| QMI8658C (U6) | 6 軸 IMU | **0x6B** | SDO/SA0 接 GND → 低位址 0x6B |
+| QMI8658C (U6) | 6 軸 IMU | **0x6A** | SDO/SA0 接 GND；QMI8658C datasheet §12.2：SA0 浮接或接低 = 0x6A，SA0 上拉 = 0x6B |
 | 觸控 IC（面板 FPC 上，J5） | 觸控 | 0x5D 或 0x14（GT911 時） | 觸控 IC 不在原理圖上；INT 有 10 kΩ 上拉，實際位址取決於驅動的重置時序 [VERIFY] |
 | **SEN63C** | 空品感測器（外接） | **0x6B** | 固定位址 |
 
-**SEN63C 與 QMI8658 都是 0x6B，不能接在板上的 I²C（GPIO7/15、J10、J7 pin 17/19）。**
+**沒有位址衝突**：SEN63C（0x6B）直接接在板上的 I²C，即排母 J7 pin 17（SCL / GPIO7）、pin 19（SDA / GPIO15）。
+感測器線長約 10 cm，遠低於 Sensirion 建議的 0.5 m 上限。
 
 TCA9554 擴充腳（EXIO）用途：P0 LCD_RST、P1 TP_RST、P2 LCD_CS、P3 SD_CS、P4 IMU_INT1、P5 IMU_INT2、P6 RTC_INT、P7 Buzzer。
 
-### SEN63C 使用獨立的 I2C1
+> 備選：若共用匯流排時觸控出現干擾，可把 SEN63C 改接獨立的 I2C1（SCL GPIO43 / SDA GPIO44，J7 pin 18 / 20）。
+> 這兩腳原本是 UART0，改用後 console 要改走 USB Serial/JTAG，且需自行加 4.7 kΩ 上拉。
+> 其他外露腳位不適用：GPIO0（BOOT 鍵）、GPIO16（觸控 INT）、GPIO19/20（USB）、GPIO33–37（Octal PSRAM）。
 
-| 匯流排 | 用途 | SCL | SDA | 接點 |
-|---|---|---|---|---|
-| I2C0 | 板上裝置 | GPIO7 | GPIO15 | 板上走線 |
-| I2C1 | SEN63C | **GPIO43** | **GPIO44** | 排母 J7 pin 18 / 20 |
-
-- GPIO43/44 原本是 UART0（TXD/RXD）。改當 I²C 後，韌體 console / log 改用 **USB Serial/JTAG**
-  （USB-C 直接接 GPIO19/20），不影響燒錄與除錯。
-- 其他外露腳位：GPIO0（BOOT 鍵、strapping）、GPIO4（ADC）、GPIO16（觸控 INT，已佔用）、
-  GPIO19/20（USB）、GPIO33–37（Octal PSRAM 佔用，不可用）。若想保留 UART，可改用 GPIO4 + GPIO0，
-  但 GPIO0 是開機 strapping 腳、按 BOOT 鍵會拉低 SCL，不建議。
-
-**確認方式**：Zephyr 開啟 `CONFIG_I2C_SHELL=y`，在 shell 對兩組匯流排執行 `i2c scan`，
-I2C0 應看到 0x20、0x51、0x6B 與觸控位址；I2C1 應只看到 0x6B。
+**確認方式**：Zephyr 開啟 `CONFIG_I2C_SHELL=y`，在 shell 執行 `i2c scan`，
+應看到 0x20（TCA9554）、0x51（RTC）、0x6A（IMU）、0x6B（SEN63C）與觸控位址。
 
 ## 開發板上可用的接點（依 Waveshare 尺寸圖）
 

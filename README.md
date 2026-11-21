@@ -21,7 +21,7 @@
 
 1. 實測板子與感測器尺寸，修改 [`enclosure/params.scad`](enclosure/params.scad) 中標 `[MEASURE]` 的參數。
 2. `make -C enclosure` 匯出 STL 並列印（PETG / ASA）。
-3. 依 [`docs/hardware.md`](docs/hardware.md) 接線（SEN63C 建議走獨立 I²C 匯流排，避免與板上 IMU 0x6B 衝突）。
+3. 依 [`docs/hardware.md`](docs/hardware.md) 接線（SEN63C 0x6B 直接接板上 I²C：J7 pin 17 SCL / pin 19 SDA；IMU 在 0x6A，不衝突）。
 4. 燒錄韌體（見 `firmware/`，開發中）。
 
 ## 狀態
