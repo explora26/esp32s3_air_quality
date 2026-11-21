@@ -114,6 +114,10 @@ sen_t = 21.3;
 sen_off_x = 0.0;
 sen_rear_gap = 1.0;   // 連接器面與夾層之間：1 mm 泡棉（減振、降噪）
 sen_face_gap = 1.5;   // 進/出氣面與背蓋之間：1.5 mm 密封墊（parts/gasket.scad 可用 TPU 列印）
+// 背蓋上的感測器托架：座框四角往前延長成 L 形角柱，前後兩端都定位感測器
+sen_guide_t         = 1.2;   // 角柱壁厚
+sen_guide_leg       = 6;     // L 形每邊長度（左側兩角剛好避開走線槽出線範圍）
+sen_guide_front_gap = 2.0;   // 角柱前端距夾層背面
 // 進/出氣面特徵（STEP 座標 x, z）
 sen_in_round  = [-21.0,  5.25];  // 圓形進氣口中心，Ø5
 sen_in_square = [-21.0, -6.5];   // 方形進氣口中心，6 x 6

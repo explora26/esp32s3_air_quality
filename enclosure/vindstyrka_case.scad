@@ -329,10 +329,11 @@ module back_cover_shell() {
             xz_prism(outer_w, outer_h, corner_r, back_t, outer_d);
             // 定位唇
             difference() {
-                translate([wall + tol, outer_d - lip_d, wall + tol])
-                    cube([inner_w - 2*tol, lip_d + 0.01, inner_h - 2*tol]);
-                translate([wall + tol + lip, outer_d - lip_d - 1, wall + tol + lip])
-                    cube([inner_w - 2*tol - 2*lip, lip_d + 2, inner_h - 2*tol - 2*lip]);
+                // 圓角跟著內腔（內腔圓角 = glass_r + tol）
+                translate([wall + tol, 0, wall + tol])
+                    xz_prism(inner_w - 2*tol, inner_h - 2*tol, glass_r, lip_d + 0.01, outer_d - lip_d);
+                translate([wall + tol + lip, 0, wall + tol + lip])
+                    xz_prism(inner_w - 2*tol - 2*lip, inner_h - 2*tol - 2*lip, max(glass_r - lip, 0.3), lip_d + 2, outer_d - lip_d - 1);
                 for (p = screw_pts)
                     translate([p[0] < outer_w/2 ? -1 : outer_w - notch, outer_d - lip_d - 1, p[1] - boss_d/2 - tol - 0.5])
                         cube([notch + 1, lip_d + 2, boss_d + 2*tol + 1]);
@@ -341,6 +342,17 @@ module back_cover_shell() {
             difference() {
                 translate([sx0 - rt, outer_d - rh, sz0 - rt]) cube([sx1 - sx0 + 2*rt, rh + 0.01, sz1 - sz0 + 2*rt]);
                 translate([sx0, outer_d - rh - 1, sz0]) cube([sx1 - sx0, rh + 2, sz1 - sz0]);
+            }
+            // 感測器托架：四角 L 形角柱，從背蓋往前延伸到夾層前 sen_guide_front_gap
+            gy0 = y_div1 + sen_guide_front_gap;
+            gt = sen_guide_t; gl = sen_guide_leg;
+            for (cx = [0, 1], cz = [0, 1]) {
+                x_out = cx == 0 ? sx0 - gt : sx1;          // 側邊直腳
+                z_out = cz == 0 ? sz0 - gt : sz1;          // 上下橫腳
+                x_leg = cx == 0 ? sx0 - gt : sx1 + gt - gl;
+                z_leg = cz == 0 ? sz0 - gt : sz1 + gt - gl;
+                translate([x_out, gy0, z_leg]) cube([gt, outer_d - gy0 + 0.01, gl]);
+                translate([x_leg, gy0, z_out]) cube([gl, outer_d - gy0 + 0.01, gt]);
             }
         }
         port_holes(outer_d - 1, back_t + 2);
