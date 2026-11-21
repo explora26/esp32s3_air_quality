@@ -39,7 +39,7 @@ module esp32s3_lcd28b(show_holes = true) {
             cube([view_w, 0.1, view_h]);
     translate([pcb_off_x, 0, pcb_off_z]) {
         // PCB（含 M2 安裝孔）
-        color("SteelBlue") difference() {
+        color("SteelBlue") render() difference() {
             translate([0, lcd_t, 0]) cube([pcb_w, pcb_t, pcb_h]);
             // 右緣內縮段
             translate([pcb_w - pcb_edge_notch, lcd_t - 1, pcb_edge_notch_z[0]])

@@ -9,7 +9,7 @@ PARTS    := body divider back_cover base gasket button_cap switch_slider fit_tes
 DEPS     := params.scad vindstyrka_case.scad board_esp32s3_lcd28b.scad
 
 STLS := $(PARTS:%=stl/%.stl) models/esp32s3_lcd28b.stl
-PNGS := $(PARTS:%=png/%.png) png/assembly.png png/assembly_exploded.png png/assembly_exploded_front.png png/assembly_back.png png/section.png png/side_right.png png/fit_test_assembly.png png/fit_test_assembly_right.png png/fit_test_assembly_bottom.png png/board.png
+PNGS := $(PARTS:%=png/%.png) png/assembly.png png/assembly_exploded.png png/assembly_exploded_front.png png/assembly_back.png png/section.png png/side_right.png png/fit_test_assembly.png png/fit_test_assembly_right.png png/fit_test_assembly_bottom.png png/fit_test_assembly_back.png png/board.png
 
 all: stl png
 stl: $(STLS)
@@ -71,6 +71,11 @@ png/fit_test_assembly_bottom.png: fit_test_assembly.scad $(DEPS)
 	@mkdir -p png
 	$(XVFB) $(OPENSCAD) --imgsize=1200,900 --viewall --autocenter --colorscheme=Tomorrow \
 		--camera=0,0,0,150,0,160,0 -o $@ $<
+
+png/fit_test_assembly_back.png: fit_test_assembly.scad $(DEPS)
+	@mkdir -p png
+	$(XVFB) $(OPENSCAD) --imgsize=1000,1300 --projection=o --viewall --autocenter --colorscheme=Tomorrow \
+		--camera=0,0,0,90,0,180,0 -o $@ $<
 
 png/board.png: board_esp32s3_lcd28b.scad params.scad
 	@mkdir -p png
