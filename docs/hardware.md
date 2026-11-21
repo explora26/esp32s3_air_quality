@@ -39,7 +39,19 @@
 
 ## I²C 匯流排規劃 — 注意位址衝突
 
-板上已有數個 I²C 裝置（觸控、IO expander、RTC、IMU 等）。
+板上已有數個 I²C 裝置。位址依晶片 datasheet 預設值與 Waveshare 同系列板常見接法整理，
+標 [VERIFY] 的請以實機掃描確認：
+
+| 裝置 | 功能 | 7-bit 位址 | 備註 |
+|---|---|---|---|
+| GT911 | 觸控控制器 | 0x5D（或 0x14） | 由上電時 INT 腳電位決定 [VERIFY] |
+| TCA9554 | IO 擴充（LCD 重置 / 背光 / 觸控重置等） | 0x20 | A0–A2 接地時；可為 0x20–0x27 [VERIFY] |
+| PCF85063 | RTC | 0x51 | 固定位址 |
+| QMI8658 | 6 軸 IMU | 0x6B（SA0 高）/ 0x6A（SA0 低） | [VERIFY] |
+| **SEN63C** | 空品感測器（外接） | **0x6B** | 固定位址 |
+
+**確認方式**：Zephyr 開啟 `CONFIG_I2C_SHELL=y`，在 shell 執行 `i2c scan <bus>`（例如 `i2c scan i2c@60013000`）列出實際位址。
+
 **板上 IMU QMI8658 的常見位址也是 0x6B**，會與 SEN63C 衝突。[VERIFY 板子原理圖上 QMI8658 的 SA0 接法]
 
 建議做法：**SEN63C 使用獨立的 I²C 匯流排**（ESP32-S3 有兩個 I²C controller）。
