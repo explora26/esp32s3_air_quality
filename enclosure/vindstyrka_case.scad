@@ -64,9 +64,8 @@ boss_z = [outer_h*0.28, outer_h*0.72];
 screw_pts = [for (z = boss_z) each [[bc, z], [outer_w - bc, z]]];
 notch = wall + boss_d + tol;         // 夾層讓開螺絲柱的缺口深度（從外緣量）
 
-// 背蓋 → 夾層 的壓柱（感測器左右兩側，上下各一）
-cover_posts = [for (x = [(wall + sen_x0)/2, (sen_x0 + sen_w + outer_w - wall)/2],
-                    z = [outer_h*0.14, outer_h*0.9]) [x, z]];
+// 背蓋 → 夾層 的壓柱（感測器左右兩側，上下各一；避開夾層螺絲頭、穿線槽、側壁螺絲柱）
+cover_posts = [for (x = [12, outer_w - 12], z = [14, outer_h - 5.5]) [x, z]];
 
 // 底座抬升量
 base_lift = base_floor + total_d*sin(base_tilt) + base_clear*cos(base_tilt);
@@ -208,21 +207,21 @@ module divider_outline(y0, d, inset = 0) {
     }
 }
 
+// 夾層穿線槽：對準 2x13 排母
+hdr0 = pcb_pt([header_pcb[0], header_pcb[1]]);
 module cable_hole_shape(grow = 0, y0 = 0, d = 100) {
-    translate([cable_hole_xz[0] - cable_hole[0]/2 - grow, y0,
-               cable_hole_xz[1] - cable_hole[1]/2 - grow])
-        cube([cable_hole[0] + 2*grow, d, cable_hole[1] + 2*grow]);
+    g = grow + cable_slot_margin;
+    translate([hdr0[0] - g, y0, hdr0[1] - g])
+        cube([header_pcb[2] + 2*g, d, header_pcb[3] + 2*g]);
 }
 
 module divider() {
     difference() {
         union() {
             divider_outline(y_div0, div_t);
-            // 前方壓柱：壓住 PCB 背面
-            for (h = mount_holes) let (p = pcb_pt(h)) {
-                y_cyl(p[0], p[1], post_d, y_pcb1, y_div0 - y_pcb1 + 0.01);
-                if (use_pins) y_cyl(p[0], p[1], pin_d, y_pcb1 - 1.5, 1.6);
-            }
+            // 前方墊柱：頂在 PCB 背面的 M2 銅柱上
+            for (h = mount_holes) let (p = pcb_pt(h))
+                y_cyl(p[0], p[1], post_d, y_pcb1 + standoff_h, y_div0 - y_pcb1 - standoff_h + 0.01);
         }
         // 封閉空氣層（保留支撐柱、邊框與穿線孔周圍）
         difference() {
@@ -235,6 +234,9 @@ module divider() {
             for (p = cover_posts) y_cyl(p[0], p[1], 6, y_div0 - 1, div_t + 2);
         }
         cable_hole_shape(0, y_div0 - 1, div_t + 2);
+        // M2 螺絲孔：從夾層背面鎖進銅柱
+        for (h = mount_holes) let (p = pcb_pt(h))
+            y_cyl(p[0], p[1], div_screw_clear, y_pcb1, y_div1 - y_pcb1 + 1);
     }
 }
 

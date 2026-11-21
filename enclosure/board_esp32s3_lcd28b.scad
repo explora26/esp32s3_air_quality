@@ -13,7 +13,7 @@ include <params.scad>
 // 背面元件（PCB 座標，正面視角）：[名稱, x, z, 寬X, 高Z, 厚Y, 顏色]
 board_parts = [
     ["ESP32-S3",        18.7, 46.0,  7.0,  7.0, 0.9, "DimGray"],
-    ["2x13 header",      3.6, 27.0,  5.1, 31.0, 8.5, "Black"],
+    ["2x13 female hdr", header_pcb[0], header_pcb[1], header_pcb[2], header_pcb[3], comp_h, "Black"],
     ["chip antenna",    32.5, 63.0,  7.0,  2.5, 1.0, "Firebrick"],
     ["LCD FPC conn",    12.7, 28.0, 19.0,  3.4, 2.0, "Ivory"],
     ["touch FPC conn",  37.0, 30.0,  5.0,  4.0, 1.5, "Ivory"],
@@ -46,6 +46,10 @@ module esp32s3_lcd28b(show_holes = true) {
         }
         for (p = board_parts)
             color(p[6]) translate([p[1], lcd_t + pcb_t, p[2]]) cube([p[3], p[5], p[4]]);
+        // M2 銅柱
+        for (h = mount_holes)
+            color("Goldenrod") translate([h[0], lcd_t + pcb_t, h[1]]) rotate([-90, 0, 0])
+                cylinder(d = standoff_d, h = standoff_h, $fn = 6);
         // USB-C 母座（下緣）
         color("Silver") translate([usb_pcb_x - usb_rec_w/2, lcd_t + pcb_t, -0.4])
             cube([usb_rec_w, usb_rec_h, usb_rec_l]);

@@ -31,7 +31,10 @@ pcb_off_z = (board_h - pcb_h)/2;   // [MEASURE]
 module_t  = 6.9;    // 實測：觸控玻璃正面 → PCB 背面（玻璃 + 螢幕 + 電路板，不含背面元件）
 pcb_t     = 1.6;    // 實測
 lcd_t     = module_t - pcb_t;   // 觸控玻璃正面 → PCB 正面（= 5.3）
-comp_h    = 8.5;    // [MEASURE] PCB 背面最高元件：2x13 排針（若拆掉排針改焊線可降到約 4）
+standoff_h = 4.2;   // 實測：PCB 背面四個 M2 銅柱高度
+comp_h    = 4.2;    // PCB 背面最高元件：銅柱 4.2（實測）、2x13 排母 4.0（實測）、MX1.25 約 4
+// 2x13 排母位置（PCB 座標，正面看）[x, z, 寬, 高]
+header_pcb = [3.6, 27.0, 5.1, 31.0];
 board_stack = lcd_t + pcb_t + comp_h;
 
 // 可視區 43.20 x 57.60；左右置中，上邊框約 4.6、下邊框約 9.1
@@ -71,9 +74,9 @@ side_y      = 1.75;  // 按鍵中心距 PCB 背面 [MEASURE]
 
 // M2 安裝孔（PCB 座標），夾層壓柱 + 定位銷對準這四孔
 mount_holes = [[3.0, 3.5], [pcb_w - 3.0, 3.5], [3.0, pcb_h - 3.5], [pcb_w - 3.0, pcb_h - 3.5]]; // [MEASURE]
-post_d   = 4.5;
-use_pins = true;
-pin_d    = 1.6;     // M2 孔約 2.2
+post_d   = 4.5;     // 夾層前方墊柱（頂在銅柱上）
+standoff_d = 3.5;   // 銅柱外徑（模型用）
+div_screw_clear = 2.4;  // M2 螺絲通孔：夾層以 4 顆 M2 x 6 鎖在銅柱上
 
 // ---------- 隔熱夾層 ----------
 div_gap   = 1.0;
@@ -81,8 +84,8 @@ div_skin  = 1.0;
 div_air   = 1.6;
 div_t     = 2*div_skin + div_air;
 div_rib_pitch = 8;
-cable_hole = [9, 10];      // [寬, 高]
-cable_hole_xz = [9, 50];   // 夾層穿線孔中心（殼體座標）：感測器左側、靠近排針
+// 夾層穿線槽：對準整條排母，杜邦公頭插上後可穿過夾層，伸進感測器左側的空間
+cable_slot_margin = 0.5;   // 槽比排母每邊大出的量
 
 // ---------- Sensirion SEN6x / SEN63C ----------
 // 依 Sensirion STEP 模型與《SEN6x Mechanical Design and Assembly Guidelines》：
