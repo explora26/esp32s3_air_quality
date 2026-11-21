@@ -456,6 +456,7 @@ ex_sensor  =  70;
 ex_gasket  =  92;
 ex_cover   = 118;
 ex_base    = -35;
+ex_side    =  22;   // 鍵帽與開關撥桿套往右拉出
 
 module assembly(explode = 0, with_base = true, show_body = true) {
     module case_parts() {
@@ -465,7 +466,7 @@ module assembly(explode = 0, with_base = true, show_body = true) {
         translate([0, explode*ex_sensor,  0]) sensor_dummy();
         translate([0, explode*ex_gasket,  0]) color("Gold") render() gasket();
         translate([0, explode*ex_cover,   0]) color("Tan") render() back_cover();
-        translate([explode*15, 0, 0]) color("DimGray") { button_caps_in_case(); switch_slider_in_case(); }
+        translate([explode*ex_side, 0, 0]) color("DarkOrange") { button_caps_in_case(); switch_slider_in_case(); }
     }
     if (with_base) {
         color("BurlyWood") translate([0, 0, explode*ex_base]) render() base();
