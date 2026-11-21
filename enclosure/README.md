@@ -39,6 +39,7 @@ M2 安裝孔、側按鍵高度）；SEN6x 依 Sensirion STEP 模型（`models/se
 | `parts/gasket.scad` | 進/出氣面密封墊（TPU 列印，或當樣板裁泡棉） |
 | `parts/button_cap.scad` | RESET / BOOT 鍵帽 ×2 |
 | `parts/switch_slider.scad` | 電源開關撥桿套 |
+| `parts/fit_test_glass.scad` | 玻璃密合度測試框（主殼體最前面 4 mm） |
 | `parts/base.scad` | 傾斜底座 |
 | `assembly.scad` | 組裝預覽；`-D explode=1` 看爆炸圖（0–1 之間可看組裝過程） |
 | `section.scad` | 中心剖面預覽 |
@@ -109,7 +110,18 @@ PCB 1.6 mm；背面銅柱 4.2 mm、排母 4.0 mm。）
    以及 `btn_face_out`、`sw_knob_out`、`sw_travel`
 6. `sd_z` — microSD 卡槽開口中心高度（由使用者照片推得 27.3 mm，從 PCB 下緣起算）
 
-建議先只印正面一小片（`body()` 和前 5 mm 的方塊做 `intersection`）試配玻璃，確認齊平與承台位置。
+### 先印玻璃密合度測試框
+
+`stl/fit_test_glass.stl` 是主殼體最前面 4 mm 的一圈框（約 2 cm³、列印約 20 分鐘），正面朝下列印，
+包含正面開口、玻璃圓角與承台，和正式外殼完全相同。拿開發板來試：
+
+1. **四周間隙**：玻璃放進開口，四邊間隙應均勻、不卡死也不晃。太緊 → `tol` 加大 0.05–0.1；太鬆 → 減小。
+2. **齊平**：先不貼膠，玻璃落在承台上應比框正面**凹 0.2 mm**；貼上 0.2 mm 雙面膠後剛好齊平。
+   凸出 → 檢查第 3 點，或 `glass_t` 量得偏小；凹太多 → `glass_t` 偏大。
+3. **承台有沒有頂到 LCD 面板**：從背面看，承台應只碰到玻璃的黑邊。若頂到面板（玻璃被墊高），把 `ledge_w` 改小。
+4. **圓角**：玻璃四角應順利放入；若角落卡住，把 `glass_r` 改大。
+
+改完參數後 `make stl/fit_test_glass.stl` 重印測試，確認 OK 再印整個外殼。
 
 ## 列印設定
 
@@ -118,6 +130,7 @@ PCB 1.6 mm；背面銅柱 4.2 mm、排母 4.0 mm。）
 | body | 正面朝下 | **局部** | 4 個夾層螺絲柱（側壁內側、靠前）前端懸空，請在切片軟體只對這 4 處加「從平台長出」的支撐（下方是玻璃開口，支撐直接落在平台）；背蓋螺絲柱已有 45° 斜撐，不需支撐 |
 | divider | 背面朝下、墊柱朝上 | 不需要 | 內部封閉空氣層靠支撐柱搭橋（8 mm 間距） |
 | back_cover | 外側面朝下 | 不需要 | |
+| fit_test_glass | 正面朝下 | 不需要 | 測試用，0.2 mm 層高即可 |
 | gasket | 平放 | 不需要 | TPU 85A–95A；或直接照形狀裁 1.5 mm EPDM / PU 泡棉 |
 | button_cap | 削平面朝下橫躺 | 不需要 | 小零件，用 0.1–0.12 mm 層高；PETG 或 TPU 95A |
 | switch_slider | 平放 | 不需要 | 2 mm 厚的平板件，0.1–0.12 mm 層高；PETG |
