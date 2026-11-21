@@ -24,7 +24,10 @@ boss_depth  = 7;
 // ---------- Waveshare ESP32-S3-Touch-LCD-2.8B（官方尺寸圖） ----------
 board_w   = 52.90;  // 觸控玻璃外形（正面）
 board_h   = 71.30;
-pcb_w     = 47.90;  // PCB（背面）
+pcb_w     = 47.80;  // PCB（背面，實測）
+// PCB 右緣（正面看）在上下兩個銅柱之間內縮 1.2 mm（實測）；RESET / BOOT / SD / 電源開關都在這段內縮的邊上
+pcb_edge_notch   = 1.2;
+pcb_edge_notch_z = [6.9, 60.3];   // [MEASURE] 內縮範圍（從 PCB 下緣起算，由照片推得）
 pcb_h     = 66.70;
 pcb_off_x = (board_w - pcb_w)/2;   // [MEASURE] 尺寸圖看起來 PCB 置中
 pcb_off_z = (board_h - pcb_h)/2;   // [MEASURE]
@@ -70,13 +73,13 @@ usb_pocket_wall  = 0.8;          // 凹槽在殼內的薄壁
 // 右側邊（正面看）側按鍵 / 開關，高度從 PCB 下緣起算。
 // 尺寸圖的 49.85 / 40.00 是按鍵「下緣」、15.53 是開關本體「上緣」；
 // 以下中心值由尺寸圖照片比例推得 [MEASURE]
-btn_reset_z = 52.1;    // RESET 按壓面中心
-btn_boot_z  = 42.2;    // BOOT 按壓面中心
+btn_reset_z = 52.5;    // RESET 按壓面中心（實物照片以銅柱校正）
+btn_boot_z  = 43.4;    // BOOT 按壓面中心（實物照片以銅柱校正）
 sw_body_z   = [6.9, 15.53];  // 電源開關本體
-sw_knob_z   = 10.4;    // 撥桿中心（OFF 位置；ON 在上方）
+sw_knob_z   = 10.5;    // 撥桿中心（OFF 位置；ON 在上方）
 sw_travel   = 2.0;     // [MEASURE] 撥桿行程
 sw_knob_w   = 1.5;     // [MEASURE] 撥桿寬（Z）
-sw_knob_out = 1.3;     // [MEASURE] 撥桿超出 PCB 邊緣的距離
+sw_knob_out = 2.0;     // [MEASURE] 撥桿超出 PCB 內縮邊緣的距離（實物照片）
 // 電源開關撥桿套（parts/switch_slider.scad）：從殼內放入，叉口夾住撥桿，外露桿可用手指撥
 sl_stem       = 2.0;   // 外露桿 Y × Z 斷面（正方形）
 sl_protrude   = 1.2;   // 外露桿凸出外殼
@@ -84,7 +87,7 @@ sl_plate_t    = 0.7;   // 內側擋片厚（防止掉出）
 sl_tine_t     = 0.8;   // 叉口齒厚
 sl_reach      = 0.8;   // 叉口與撥桿重疊深度
 // microSD 卡槽：在 PCB 正面（朝螢幕）、開口朝右側邊，位於 BOOT 與電源開關之間（依使用者照片推算）
-sd_z       = 27.3;   // [MEASURE] 開口中心，從 PCB 下緣起算
+sd_z       = 28.5;   // [MEASURE] 開口中心，從 PCB 下緣起算（實物照片以銅柱校正）
 sd_slot_w  = 14.0;   // [MEASURE] 卡槽本體寬（Z）
 sd_slot_l  = 15.0;   // [MEASURE] 卡槽本體深（往 PCB 內）
 sd_slot_t  = 1.8;    // [MEASURE] 卡槽高度（緊貼 PCB 正面）
@@ -102,7 +105,7 @@ btn_flange_t   = 0.8;
 btn_nub_d      = 1.6;   // 內側按桿
 btn_pretravel  = 0.0;   // 按桿與按鍵之間的預留間隙（0 = 靜止時剛好碰到按鍵）
 btn_nub_extra  = [0, 0.5, 1.0];  // 鍵帽 STL 三組內側按桿加長量（凸緣上 1 / 2 / 3 個缺口），試裝後選按得最順的一組
-btn_face_out   = 0.5;   // [MEASURE] 側按鍵按壓面超出 PCB 邊緣的距離
+btn_face_out   = 1.2;   // [MEASURE] 側按鍵按壓面超出 PCB 內縮邊緣的距離（實物照片）
 side_y      = 1.75;  // 按鍵中心距 PCB 背面 [MEASURE]
 
 // M2 安裝孔 / 銅柱位置（PCB 座標），夾層以 M2 螺絲鎖進這四個銅柱

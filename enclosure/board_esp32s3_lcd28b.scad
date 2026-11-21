@@ -22,9 +22,9 @@ board_parts = [
     ["RTC MX1.25",       2.4, 20.0,  5.0,  5.0, 4.0, "Ivory"],
     ["I2C SH1.0",       32.5,  0.0,  7.8,  4.3, 3.0, "Ivory"],
     ["UART SH1.0",       7.4,  0.0,  7.5,  4.3, 3.0, "Ivory"],
-    ["RESET (side)",    pcb_w - 3.0, btn_reset_z - 1.75, 3.5, 3.5, 3.5, "Silver"],
-    ["BOOT (side)",     pcb_w - 3.0, btn_boot_z  - 1.75, 3.5, 3.5, 3.5, "Silver"],
-    ["PWR switch",      pcb_w - 3.5, sw_body_z[0], 3.5, sw_body_z[1] - sw_body_z[0], 3.0, "Silver"],
+    ["RESET (side)",    pcb_w - pcb_edge_notch - 3.5 + btn_face_out, btn_reset_z - 1.75, 3.5, 3.5, 3.5, "Silver"],
+    ["BOOT (side)",     pcb_w - pcb_edge_notch - 3.5 + btn_face_out, btn_boot_z  - 1.75, 3.5, 3.5, 3.5, "Silver"],
+    ["PWR switch",      pcb_w - pcb_edge_notch - 3.5, sw_body_z[0], 3.5, sw_body_z[1] - sw_body_z[0], 3.0, "Silver"],
 ];
 
 module esp32s3_lcd28b(show_holes = true) {
@@ -41,16 +41,19 @@ module esp32s3_lcd28b(show_holes = true) {
         // PCB（含 M2 安裝孔）
         color("SteelBlue") difference() {
             translate([0, lcd_t, 0]) cube([pcb_w, pcb_t, pcb_h]);
+            // 右緣內縮段
+            translate([pcb_w - pcb_edge_notch, lcd_t - 1, pcb_edge_notch_z[0]])
+                cube([pcb_edge_notch + 1, pcb_t + 2, pcb_edge_notch_z[1] - pcb_edge_notch_z[0]]);
             if (show_holes) for (h = mount_holes)
                 translate([h[0], lcd_t - 1, h[1]]) rotate([-90, 0, 0]) cylinder(d = 2.2, h = pcb_t + 2);
         }
         for (p = board_parts)
             color(p[6]) translate([p[1], lcd_t + pcb_t, p[2]]) cube([p[3], p[5], p[4]]);
         // microSD 卡槽（PCB 正面，開口朝右）
-        color("Gainsboro") translate([pcb_w - sd_slot_l, lcd_t - sd_slot_t, sd_z - sd_slot_w/2])
+        color("Gainsboro") translate([pcb_w - pcb_edge_notch - sd_slot_l, lcd_t - sd_slot_t, sd_z - sd_slot_w/2])
             cube([sd_slot_l, sd_slot_t, sd_slot_w]);
         // 電源開關撥桿（OFF 位置）
-        color("DimGray") translate([pcb_w, lcd_t + pcb_t + side_y - 0.75, sw_knob_z - sw_knob_w/2])
+        color("DimGray") translate([pcb_w - pcb_edge_notch, lcd_t + pcb_t + side_y - 0.75, sw_knob_z - sw_knob_w/2])
             cube([sw_knob_out, 1.5, sw_knob_w]);
         // M2 銅柱（圓柱）
         for (h = mount_holes)

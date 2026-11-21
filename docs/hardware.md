@@ -99,10 +99,11 @@ TCA9554 擴充腳（EXIO）用途：P0 LCD_RST、P1 TP_RST、P2 LCD_CS、P3 SD_C
 - 側邊 RESET / BOOT 按鍵與電源開關在正面看的**右側**，外殼右側壁有 RESET / BOOT 鍵帽（`enclosure/parts/button_cap.scad`）
   與電源開關撥桿套（`enclosure/parts/switch_slider.scad`）。
 - microSD 卡槽在 PCB **正面**（朝螢幕那面）、開口朝右側邊，位於 BOOT 與電源開關之間
-  （開口中心距 PCB 下緣約 27.3 mm [VERIFY]），外殼右側壁外側有 1.2 mm 深的凹槽，凹槽底開卡片插槽，彈出後可用指尖捏出。
+  （開口中心距 PCB 下緣約 28.5 mm [VERIFY]），外殼右側壁外側有 1.2 mm 深的凹槽，凹槽底開卡片插槽，彈出後可用指尖捏出。
   - 尺寸圖的 49.85 / 40.00 是按鍵**下緣**、15.53 是開關本體**上緣**；鍵帽與撥桿套以照片推得的中心定位：
-    RESET 52.1、BOOT 42.2、開關撥桿 10.4（OFF，往上 2 mm 為 ON），皆從 PCB 下緣起算 [VERIFY]。
-  - [VERIFY] 側按鍵按壓面超出 PCB 邊緣的距離（`btn_face_out`，預設 0.5 mm）、撥桿超出 PCB 邊緣的距離（`sw_knob_out`，預設 1.3 mm）
+    RESET 52.5、BOOT 43.4、開關撥桿 10.5（OFF，往上 2 mm 為 ON），皆從 PCB 下緣起算 [VERIFY]。
+  - PCB 寬 47.8 mm（實測）；右緣（正面看）在上下兩個銅柱之間內縮 1.2 mm（實測），側按鍵、開關、SD 卡槽都裝在這段內縮的邊上。
+  - [VERIFY] 側按鍵按壓面超出 PCB 內縮邊緣的距離（`btn_face_out`，1.2 mm）、撥桿超出內縮邊緣的距離（`sw_knob_out`，2.0 mm）
     與撥桿行程（`sw_travel`，預設 2 mm）。
 
 ## 機構 / 熱設計

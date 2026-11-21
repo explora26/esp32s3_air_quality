@@ -142,7 +142,8 @@ module usb_cutout() {
 
 // 右側壁：RESET / BOOT 迴紋針孔、電源開關槽
 // RESET / BOOT 鍵帽（組裝位置，軸向 +X）
-btn_face_x = bx0 + pcb_off_x + pcb_w + btn_face_out;   // 側按鍵按壓面
+pcb_side_edge_x = bx0 + pcb_off_x + pcb_w - pcb_edge_notch;   // PCB 右緣內縮段（側按鍵、開關、SD 所在）
+btn_face_x = pcb_side_edge_x + btn_face_out;   // 側按鍵按壓面
 btn_wall_in = outer_w - wall;                          // 側壁內側面
 module button_cap(extra = 0, marks = 0) {
     flat = 0.3;    // 側邊削平，方便橫躺列印
@@ -201,7 +202,7 @@ module side_access() {
 }
 
 // 電源開關撥桿套（組裝位置、OFF 位置）：XZ 平面輪廓沿 Y 擠出 sl_stem，可平放列印
-knob_tip_x = bx0 + pcb_off_x + pcb_w + sw_knob_out;
+knob_tip_x = pcb_side_edge_x + sw_knob_out;
 module switch_slider_2d() {
     zc = 0;
     gap = sw_knob_w/2 + 0.15;
