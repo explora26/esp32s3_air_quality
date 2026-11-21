@@ -21,13 +21,13 @@ use <board_esp32s3_lcd28b.scad>
 //  衍生尺寸
 // ---------------------------------------------------------------------
 cav_r   = 0.6;                       // 內腔圓角（小於公差，主板方角才放得進去）
-inner_w = board_w + 2*tol;
-inner_h = board_h + 2*tol;
+inner_w = board_w + 2*glass_tol;
+inner_h = board_h + 2*glass_tol;
 outer_w = inner_w + 2*wall;
 outer_h = inner_h + 2*wall;
 
-bx0 = wall + tol;                    // 主板左下角（殼體座標）
-bz0 = wall + tol;
+bx0 = wall + glass_tol;              // 主板左下角（殼體座標）
+bz0 = wall + glass_tol;
 by0 = 0;                             // 玻璃正面 = 外殼正面（齊平）
 board_cx = bx0 + board_w/2;
 board_cz = bz0 + board_h/2;
@@ -103,15 +103,15 @@ module slot_row(x0, x1, y0, y1, z0, h) {
 // ---------------------------------------------------------------------
 module cavity() {
     // 正面開口：玻璃外形 + 公差，玻璃角為圓角
-    translate([wall, 0, wall]) xz_prism(inner_w, inner_h, glass_r + tol, outer_d + 1, -1);
+    translate([wall, 0, wall]) xz_prism(inner_w, inner_h, glass_r + glass_tol, outer_d + 1, -1);
 }
 
 // 玻璃承台：玻璃背面 + 膠的位置，向內凸出 ledge_w
 y_ledge0 = glass_t + tape_t;
 module glass_ledge() {
     difference() {
-        translate([wall, 0, wall]) xz_prism(inner_w, inner_h, glass_r + tol, ledge_t, y_ledge0);
-        translate([wall + tol + ledge_w, 0, wall + tol + ledge_w])
+        translate([wall, 0, wall]) xz_prism(inner_w, inner_h, glass_r + glass_tol, ledge_t, y_ledge0);
+        translate([wall + glass_tol + ledge_w, 0, wall + glass_tol + ledge_w])
             xz_prism(board_w - 2*ledge_w, board_h - 2*ledge_w, 0.5, ledge_t + 2, y_ledge0 - 1);
     }
 }
@@ -377,7 +377,7 @@ module back_cover_shell() {
             xz_prism(outer_w, outer_h, corner_r, back_t, outer_d);
             // 定位唇
             difference() {
-                // 圓角跟著內腔（內腔圓角 = glass_r + tol）
+                // 圓角跟著內腔（內腔圓角 = glass_r + glass_tol）
                 translate([wall + tol, 0, wall + tol])
                     xz_prism(inner_w - 2*tol, inner_h - 2*tol, glass_r, lip_d + 0.01, outer_d - lip_d);
                 translate([wall + tol + lip, 0, wall + tol + lip])
