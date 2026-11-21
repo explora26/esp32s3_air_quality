@@ -131,11 +131,40 @@ module usb_cutout() {
 }
 
 // 右側壁：RESET / BOOT 迴紋針孔、電源開關槽
+// RESET / BOOT 鍵帽（組裝位置，軸向 +X）
+btn_face_x = bx0 + pcb_off_x + pcb_w + btn_face_out;   // 側按鍵按壓面
+btn_wall_in = outer_w - wall;                          // 側壁內側面
+module button_cap() {
+    flat = 0.3;    // 側邊削平，方便橫躺列印
+    difference() {
+        union() {
+            // 內側按桿
+            translate([btn_face_x + btn_pretravel, 0, 0]) rotate([0, 90, 0])
+                cylinder(d = btn_nub_d, h = btn_wall_in - btn_flange_t - btn_face_x - btn_pretravel + 0.01);
+            // 凸緣
+            translate([btn_wall_in - btn_flange_t, 0, 0]) rotate([0, 90, 0])
+                cylinder(d = btn_flange_d, h = btn_flange_t);
+            // 外露按桿（前端倒圓角）
+            translate([btn_wall_in - 0.01, 0, 0]) rotate([0, 90, 0])
+                cylinder(d = btn_stem_d, h = wall + btn_protrude - 0.4 + 0.01);
+            translate([outer_w + btn_protrude - 0.4, 0, 0]) rotate([0, 90, 0])
+                cylinder(d1 = btn_stem_d, d2 = btn_stem_d - 0.8, h = 0.4);
+        }
+        // 削平一側（-Y 側）
+        translate([btn_face_x - 1, -btn_flange_d/2 - 1, -btn_flange_d]) cube([20, 1 + flat, 2*btn_flange_d]);
+    }
+}
+
+module button_caps_in_case() {
+    for (z = [btn_reset_z, btn_boot_z])
+        translate([0, y_pcb1 + side_y, pcb_pt([0, z])[1]]) button_cap();
+}
+
 module side_access() {
     y = y_pcb1 + side_y;
     for (z = [btn_reset_z, btn_boot_z])
         translate([outer_w - wall - 1, y, pcb_pt([0, z])[1]]) rotate([0, 90, 0])
-            cylinder(d = side_btn_d, h = wall + 2);
+            cylinder(d = btn_hole_d, h = wall + 2);
     z0 = pcb_pt([0, sw_pwr_z0])[1] - 0.8;
     z1 = pcb_pt([0, sw_pwr_z1])[1] + 0.8;
     translate([outer_w - wall - 1, y - 1.2, z0]) cube([wall + 2, 2.4, z1 - z0]);
@@ -386,6 +415,7 @@ module assembly(explode = 0, with_base = true, show_body = true) {
         translate([0, explode*ex_sensor,  0]) sensor_dummy();
         translate([0, explode*ex_gasket,  0]) color("Gold") render() gasket();
         translate([0, explode*ex_cover,   0]) color("Tan") render() back_cover();
+        translate([explode*15, 0, 0]) color("DimGray") button_caps_in_case();
     }
     if (with_base) {
         color("BurlyWood") translate([0, 0, explode*ex_base]) render() base();

@@ -69,7 +69,15 @@ btn_reset_z = 49.85;
 btn_boot_z  = 40.00;
 sw_pwr_z0   = 15.53;
 sw_pwr_z1   = 21.68;
-side_btn_d  = 2.6;   // RESET / BOOT 迴紋針孔
+// RESET / BOOT 鍵帽（parts/button_cap.scad）：從殼內放入，凸緣卡在側壁內側，按桿頂到側按鍵
+btn_hole_d     = 3.0;   // 側壁開孔
+btn_stem_d     = 2.6;   // 鍵帽外露桿徑
+btn_protrude   = 0.6;   // 鍵帽凸出外殼的高度（避免誤觸）
+btn_flange_d   = 4.4;   // 內側凸緣（防止鍵帽掉出去）
+btn_flange_t   = 0.8;
+btn_nub_d      = 1.6;   // 內側按桿
+btn_pretravel  = 0.2;   // 按桿與按鍵之間的預留間隙
+btn_face_out   = 0.5;   // [MEASURE] 側按鍵按壓面超出 PCB 邊緣的距離
 side_y      = 1.75;  // 按鍵中心距 PCB 背面 [MEASURE]
 
 // M2 安裝孔 / 銅柱位置（PCB 座標），夾層以 M2 螺絲鎖進這四個銅柱
