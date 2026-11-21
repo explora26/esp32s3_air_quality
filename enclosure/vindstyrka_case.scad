@@ -211,7 +211,11 @@ module switch_slider_2d() {
              [outer_w + sl_protrude, -sl_stem/2 + 0.3], [outer_w + sl_protrude, sl_stem/2 - 0.3],
              [outer_w + sl_protrude - 0.3, sl_stem/2], [btn_wall_in - 0.01, sl_stem/2]]);
     // 內側擋片
-    translate([btn_wall_in - sl_plate_t, -sl_stem/2 - 1.2]) square([sl_plate_t, sl_stem + sw_travel + 2.4]);
+    // 下緣：OFF 時比滑槽下緣再低「行程 + 0.8」，撥到 ON（上移 sw_travel）時仍蓋住整個滑槽
+    // 上緣：OFF 時比滑槽上緣高 1.0
+    pl0 = -sl_stem/2 - 0.2 - sw_travel - sl_cover;
+    pl1 =  sl_stem/2 + sw_travel + 1.2;
+    translate([btn_wall_in - sl_plate_t, pl0]) square([sl_plate_t, pl1 - pl0]);
     // 叉口兩齒（夾住撥桿）
     for (s = [-1, 1])
         translate([knob_tip_x - sl_reach, s > 0 ? gap : -gap - sl_tine_t])
