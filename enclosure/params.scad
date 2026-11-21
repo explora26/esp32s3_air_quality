@@ -80,6 +80,14 @@ sl_protrude   = 1.2;   // 外露桿凸出外殼
 sl_plate_t    = 0.7;   // 內側擋片厚（防止掉出）
 sl_tine_t     = 0.8;   // 叉口齒厚
 sl_reach      = 0.8;   // 叉口與撥桿重疊深度
+// microSD 卡槽：在 PCB 正面（朝螢幕）、開口朝右側邊，位於 BOOT 與電源開關之間（依使用者照片推算）
+sd_z       = 27.3;   // [MEASURE] 開口中心，從 PCB 下緣起算
+sd_slot_w  = 14.0;   // [MEASURE] 卡槽本體寬（Z）
+sd_slot_l  = 15.0;   // [MEASURE] 卡槽本體深（往 PCB 內）
+sd_slot_t  = 1.8;    // [MEASURE] 卡槽高度（緊貼 PCB 正面）
+sd_hole_w  = 13.0;   // 外殼開孔寬（microSD 卡寬 11 mm）
+sd_hole_h  = 2.2;    // 外殼開孔高（卡厚 0.8 mm）
+sd_notch   = [17, 5, 1.0];   // 外側指甲凹槽 [寬 Z, 高 Y, 深 X]，方便 push-push 退卡
 // RESET / BOOT 鍵帽（parts/button_cap.scad）：從殼內放入，凸緣卡在側壁內側，按桿頂到側按鍵
 btn_hole_d     = 3.0;   // 側壁開孔
 btn_stem_d     = 2.6;   // 鍵帽外露桿徑

@@ -9,7 +9,7 @@ PARTS    := body divider back_cover base gasket button_cap switch_slider
 DEPS     := params.scad vindstyrka_case.scad board_esp32s3_lcd28b.scad
 
 STLS := $(PARTS:%=stl/%.stl) models/esp32s3_lcd28b.stl
-PNGS := $(PARTS:%=png/%.png) png/assembly.png png/assembly_exploded.png png/assembly_exploded_front.png png/assembly_back.png png/section.png png/board.png
+PNGS := $(PARTS:%=png/%.png) png/assembly.png png/assembly_exploded.png png/assembly_exploded_front.png png/assembly_back.png png/section.png png/side_right.png png/board.png
 
 all: stl png
 stl: $(STLS)
@@ -51,6 +51,11 @@ png/section.png: section.scad $(DEPS)
 	@mkdir -p png
 	$(XVFB) $(OPENSCAD) --imgsize=1200,1200 --colorscheme=Tomorrow \
 		--camera=28,22,38,70,0,55,240 -o $@ $<
+
+png/side_right.png: side_right.scad $(DEPS)
+	@mkdir -p png
+	$(XVFB) $(OPENSCAD) --imgsize=900,1200 --projection=o --viewall --autocenter --colorscheme=Tomorrow \
+		--camera=0,0,0,90,0,90,0 -o $@ $<
 
 png/board.png: board_esp32s3_lcd28b.scad params.scad
 	@mkdir -p png

@@ -165,6 +165,17 @@ module side_access() {
     for (z = [btn_reset_z, btn_boot_z])
         translate([outer_w - wall - 1, y, pcb_pt([0, z])[1]]) rotate([0, 90, 0])
             cylinder(d = btn_hole_d, h = wall + 2);
+    // microSD 卡孔 + 外側指甲凹槽
+    sd_y  = lcd_t - sd_slot_t/2;
+    sd_zc = pcb_pt([0, sd_z])[1];
+    translate([outer_w - wall - 1, 0, 0])
+        hull() for (s = [-1, 1])
+            translate([0, sd_y, sd_zc + s*(sd_hole_w - sd_hole_h)/2]) rotate([0, 90, 0])
+                cylinder(d = sd_hole_h, h = wall + 2);
+    translate([outer_w - sd_notch[2], 0, 0])
+        hull() for (s = [-1, 1])
+            translate([0, sd_y, sd_zc + s*(sd_notch[0] - sd_notch[1])/2]) rotate([0, 90, 0])
+                cylinder(d = sd_notch[1], h = sd_notch[2] + 1);
     // 電源開關撥桿套的滑槽
     zc = pcb_pt([0, sw_knob_z])[1];
     translate([outer_w - wall - 1, y - sl_stem/2 - 0.2, zc - sl_stem/2 - 0.2])

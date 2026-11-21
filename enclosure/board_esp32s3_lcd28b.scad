@@ -46,6 +46,9 @@ module esp32s3_lcd28b(show_holes = true) {
         }
         for (p = board_parts)
             color(p[6]) translate([p[1], lcd_t + pcb_t, p[2]]) cube([p[3], p[5], p[4]]);
+        // microSD 卡槽（PCB 正面，開口朝右）
+        color("Gainsboro") translate([pcb_w - sd_slot_l, lcd_t - sd_slot_t, sd_z - sd_slot_w/2])
+            cube([sd_slot_l, sd_slot_t, sd_slot_w]);
         // 電源開關撥桿（OFF 位置）
         color("DimGray") translate([pcb_w, lcd_t + pcb_t + side_y - 0.75, sw_knob_z - sw_knob_w/2])
             cube([sw_knob_out, 1.5, sw_knob_w]);
