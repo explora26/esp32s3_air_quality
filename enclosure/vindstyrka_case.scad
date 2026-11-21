@@ -230,12 +230,22 @@ module sensor_bay_vents() {
 module screw_bosses() {
     intersection() {
         xz_prism(outer_w, outer_h, corner_r, outer_d, 0);
-        for (p = screw_pts) difference() {
-            hull() {
-                y_cyl(p[0], p[1], boss_d, outer_d - boss_depth, boss_depth);
-                translate([p[0] < outer_w/2 ? 0 : outer_w - wall - 0.5, outer_d - boss_depth,
-                           p[1] - boss_d/2])
-                    cube([wall + 0.5, boss_depth, boss_d]);
+        for (p = screw_pts) let (
+            y0  = outer_d - boss_depth,
+            wx  = p[0] < outer_w/2 ? 0 : outer_w - wall - 0.5,
+            ext = p[0] < outer_w/2 ? p[0] + boss_d/2 - wall : outer_w - wall - (p[0] - boss_d/2)
+        ) difference() {
+            union() {
+                hull() {
+                    y_cyl(p[0], p[1], boss_d, y0, boss_depth);
+                    translate([wx, y0, p[1] - boss_d/2]) cube([wall + 0.5, boss_depth, boss_d]);
+                }
+                // 45° 斜撐：正面朝下列印時，螺絲柱前端不會懸空（落在夾層缺口範圍內）
+                hull() {
+                    y_cyl(p[0], p[1], boss_d, y0, 0.01);
+                    translate([wx, y0, p[1] - boss_d/2]) cube([wall + 0.5, 0.01, boss_d]);
+                    translate([wx, y0 - ext, p[1] - boss_d/2]) cube([wall + 0.5, 0.01, boss_d]);
+                }
             }
             y_cyl(p[0], p[1], screw_d, outer_d - boss_depth - 1, boss_depth + 2);
         }

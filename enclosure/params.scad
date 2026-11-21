@@ -54,7 +54,7 @@ panel_w  = board_w - 2*ledge_w - 2*tol;   // LCD 面板（玻璃後方）需小�
 panel_h  = board_h - 2*ledge_w - 2*tol;
 
 // USB-C（下緣，PCB 背面）。PCB 座標：從正面看 PCB 左下角起算
-usb_pcb_x  = 27.0;  // [MEASURE] 由尺寸圖比例推得
+usb_pcb_x  = pcb_w/2;  // 依尺寸圖底邊：USB-C 在兩個 SH1.0 連接器正中間，與 PCB 中心重合
 usb_rec_w  = 8.94;
 usb_rec_h  = 3.26;
 usb_rec_l  = 7.35;
@@ -104,7 +104,7 @@ mount_holes = [[3.0, 3.5], [pcb_w - 3.0, 3.5], [3.0, pcb_h - 3.5], [pcb_w - 3.0,
 post_d   = 4.5;     // 夾層前方墊柱（對準銅柱）
 pad_pull_gap = 0.3; // 墊柱比銅柱頂面短 0.3 mm：鎖 M2 螺絲時把主板往後拉，玻璃壓緊在承台上
 standoff_d = 3.9;   // 實測：圓形銅柱外徑（夾層墊柱 Ø4.5 蓋住它）
-div_screw_clear = 2.4;  // M2 螺絲通孔：夾層以 4 顆 M2 x 6 鎖在銅柱上
+div_screw_clear = 2.4;  // M2 螺絲通孔：夾層以 4 顆 M2 x 8 鎖在銅柱上（咬合約 3.7 mm）
 // 夾層固定螺絲柱：在側壁內側、夾層正前方，夾層用 4 顆 M2 x 8 自攻螺絲從背面鎖入
 div_boss_inset = 4.3;   // 螺絲柱中心距外殼外側面
 div_boss_z_l   = [14, 62];  // 左側：避開銅柱、排母、MX1.25 連接器
