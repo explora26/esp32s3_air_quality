@@ -93,10 +93,15 @@ sd_slot_w  = 14.0;   // [MEASURE] 卡槽本體寬（Z）
 sd_slot_l  = 15.0;   // [MEASURE] 卡槽本體深（往 PCB 內）
 sd_slot_t  = 1.8;    // [MEASURE] 卡槽高度（緊貼 PCB 正面）
 // 外殼 SD 卡：側壁外側局部凹進去（斜邊凹槽），凹槽底只開卡片大小的插槽
+// SD 區側壁往內加厚到貼近 PCB 內縮邊緣，外側凹槽挖到卡片端面前 0.3 mm，卡片插到底後容易推、拿
+lcd_back_gap   = 1.8;           // [MEASURE] LCD 模組背面與 PCB 正面之間的空隙（SD 卡槽在此層）
+sd_card_out    = 2.75;          // [MEASURE] 卡片插到底時端面超出 PCB 內縮邊緣的距離（照片推得）
 sd_slot_hole   = [12.6, 1.8];   // 插槽 [寬 Z, 高 Y]（卡 11 x 0.8）
-sd_pocket      = [22, 7];       // 凹槽底 [寬 Z, 高 Y]
-sd_pocket_y    = 5.5;           // 凹槽中心 Y（前緣 2.0 留住正面邊框）
-sd_pocket_d    = 1.2;           // 凹槽深度（側壁 1.8，剩 0.6）
+sd_pocket_w    = 17;            // 凹槽底寬（Z，卡寬 11）
+sd_flare       = [1.6, 1.0];    // 外側 1.8 mm 牆厚內的喇叭口：往前 / 往後加寬（Y），讓指尖伸得進去
+sd_bump_y      = [3.6, 7.0];    // 加厚區前後範圍（Y）：前面讓開 LCD 模組，後面讓開夾層螺絲柱 / 鍵帽
+sd_bump_gap    = 0.2;           // 加厚區內側面與 PCB 內縮邊緣的間隙
+sd_floor_gap   = 0.3;           // 凹槽底距卡片端面
 // RESET / BOOT 鍵帽（parts/button_cap.scad）：從殼內放入，凸緣卡在側壁內側，按桿頂到側按鍵
 btn_hole_d     = 3.0;   // 側壁開孔
 btn_stem_d     = 2.6;   // 鍵帽外露桿徑

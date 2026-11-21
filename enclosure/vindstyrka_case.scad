@@ -176,25 +176,42 @@ module button_caps_in_case() {
         translate([0, y_pcb1 + side_y, pcb_pt([0, z])[1]]) button_cap();
 }
 
+// SD 區側壁往內加厚：從側壁內面延伸到 PCB 內縮邊緣前 sd_bump_gap
+sd_bump_x0 = pcb_side_edge_x + sd_bump_gap;
+sd_floor_x = pcb_side_edge_x + sd_card_out - sd_floor_gap;   // 外側凹槽底
+module sd_wall_bump() {
+    sd_zc = pcb_pt([0, sd_z])[1];
+    hz = sd_pocket_w/2 + (btn_wall_in - sd_floor_x) + 1.0;   // 涵蓋凹槽斜邊在牆內的範圍
+    translate([sd_bump_x0, sd_bump_y[0], sd_zc - hz])
+        cube([btn_wall_in - sd_bump_x0 + 0.01, sd_bump_y[1] - sd_bump_y[0], 2*hz]);
+}
+
 module side_access() {
     y = y_pcb1 + side_y;
     for (z = [btn_reset_z, btn_boot_z])
         translate([outer_w - wall - 1, y, pcb_pt([0, z])[1]]) rotate([0, 90, 0])
             cylinder(d = btn_hole_d, h = wall + 2);
-    // microSD：側壁外側斜邊凹槽 + 凹槽底的卡片插槽
+    // microSD：外側凹槽（Z 方向斜邊）挖到卡片端面前 sd_floor_gap，凹槽底開卡片插槽
     sd_zc = pcb_pt([0, sd_z])[1];
-    sd_yc = lcd_t - sd_slot_t/2;
-    d = sd_pocket_d;
+    fx = sd_floor_x;
+    wi = btn_wall_in;   // 側壁內面
+    // 深槽：凹槽底 → 側壁內面（在加厚區內，Y 不加寬，Z 方向 45° 斜邊）
     hull() {
-        translate([outer_w - d, sd_pocket_y - sd_pocket[1]/2, sd_zc - sd_pocket[0]/2])
-            cube([0.01, sd_pocket[1], sd_pocket[0]]);
-        translate([outer_w, sd_pocket_y - sd_pocket[1]/2 - d, sd_zc - sd_pocket[0]/2 - d])
-            cube([1, sd_pocket[1] + 2*d, sd_pocket[0] + 2*d]);
+        translate([fx, sd_bump_y[0], sd_zc - sd_pocket_w/2]) cube([0.01, sd_bump_y[1] - sd_bump_y[0], sd_pocket_w]);
+        translate([wi, sd_bump_y[0], sd_zc - sd_pocket_w/2 - (wi - fx)])
+            cube([0.01, sd_bump_y[1] - sd_bump_y[0], sd_pocket_w + 2*(wi - fx)]);
     }
-    translate([outer_w - wall - 1, 0, 0])
+    // 喇叭口：側壁內面 → 外表面（Y、Z 都加寬）
+    hull() {
+        translate([wi, sd_bump_y[0], sd_zc - sd_pocket_w/2 - (wi - fx)])
+            cube([0.01, sd_bump_y[1] - sd_bump_y[0], sd_pocket_w + 2*(wi - fx)]);
+        translate([outer_w + 0.01, sd_bump_y[0] - sd_flare[0], sd_zc - sd_pocket_w/2 - (outer_w - fx)])
+            cube([1, sd_bump_y[1] - sd_bump_y[0] + sd_flare[0] + sd_flare[1], sd_pocket_w + 2*(outer_w - fx)]);
+    }
+    translate([sd_bump_x0 - 1, 0, 0])
         hull() for (s = [-1, 1])
-            translate([0, sd_yc, sd_zc + s*(sd_slot_hole[0] - sd_slot_hole[1])/2]) rotate([0, 90, 0])
-                cylinder(d = sd_slot_hole[1], h = wall + 2);
+            translate([0, lcd_t - lcd_back_gap/2, sd_zc + s*(sd_slot_hole[0] - sd_slot_hole[1])/2]) rotate([0, 90, 0])
+                cylinder(d = sd_slot_hole[1], h = fx - sd_bump_x0 + 2);
     // 電源開關撥桿套的滑槽
     zc = pcb_pt([0, sw_knob_z])[1];
     translate([outer_w - wall - 1, y - sl_stem/2 - 0.2, zc - sl_stem/2 - 0.2])
@@ -297,6 +314,7 @@ module body(with_divider_bosses = true) {
             glass_ledge();
             screw_bosses();
             usb_pocket_shell();
+            sd_wall_bump();
             if (with_divider_bosses) divider_bosses();
         }
         usb_cutout();
