@@ -4,7 +4,7 @@
 
 - **Waveshare ESP32-S3-Touch-LCD-2.8B** — 主控 + 2.8" 觸控螢幕
 - **Sensirion SEN63C** — PM1.0 / 2.5 / 4.0 / 10、CO₂、溫度、濕度
-- **3D 列印外殼** — OpenSCAD 參數化設計，iPad 式平貼螢幕、緊貼邊框（約 57 × 45 × 76 mm），感測器在電路板背後，以隔熱夾層隔開
+- **3D 列印外殼** — OpenSCAD 參數化設計，iPad 式平貼螢幕、緊貼邊框（約 57 × 46 × 76 mm），感測器在電路板背後，以隔熱夾層隔開
 - **韌體** — Zephyr RTOS + LVGL，MQTT 上報 Home Assistant（另行開發）
 
 ![assembly](enclosure/png/assembly.png)

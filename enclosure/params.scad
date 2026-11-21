@@ -28,8 +28,9 @@ pcb_w     = 47.90;  // PCB（背面）
 pcb_h     = 66.70;
 pcb_off_x = (board_w - pcb_w)/2;   // [MEASURE] 尺寸圖看起來 PCB 置中
 pcb_off_z = (board_h - pcb_h)/2;   // [MEASURE]
-lcd_t     = 4.2;    // [MEASURE] 觸控玻璃正面 → PCB 正面（含玻璃 glass_t、膠 tape_t 之外的 LCD 面板）
-pcb_t     = 1.6;
+module_t  = 6.9;    // 實測：觸控玻璃正面 → PCB 背面（玻璃 + 螢幕 + 電路板，不含背面元件）
+pcb_t     = 1.6;    // 實測
+lcd_t     = module_t - pcb_t;   // 觸控玻璃正面 → PCB 正面（= 5.3）
 comp_h    = 8.5;    // [MEASURE] PCB 背面最高元件：2x13 排針（若拆掉排針改焊線可降到約 4）
 board_stack = lcd_t + pcb_t + comp_h;
 
