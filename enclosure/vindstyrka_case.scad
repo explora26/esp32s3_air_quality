@@ -355,17 +355,26 @@ module sensor_box() { translate([sen_x0, y_sen0, sen_z0]) cube([sen_w, sen_t, se
 
 module sensor_dummy() { sensor_model(); }
 
+// explode = 0：組好；explode = 1：完整爆炸圖（各零件沿 Y 依組裝順序拉開，單位 mm）
+// 開發板從正面裝入；夾層、感測器、密封墊、背蓋從背面依序裝入
+ex_board   = -50;
+ex_divider =  45;
+ex_sensor  =  70;
+ex_gasket  =  92;
+ex_cover   = 118;
+ex_base    = -35;
+
 module assembly(explode = 0, with_base = true, show_body = true) {
     module case_parts() {
-        if (show_body) color("Ivory") body();
-        translate([0, explode*0.5, 0]) color("LightSteelBlue") divider();
-        translate([0, explode*1.0, 0]) sensor_dummy();
-        translate([0, explode*1.3, 0]) color("Gold") gasket();
-        translate([0, explode*1.6, 0]) color("Tan") back_cover();
-        translate([0, -explode*0.6, 0]) board_in_case();
+        if (show_body) color("Ivory") render() body();
+        translate([0, explode*ex_board,   0]) board_in_case();
+        translate([0, explode*ex_divider, 0]) color("LightSteelBlue") render() divider();
+        translate([0, explode*ex_sensor,  0]) sensor_dummy();
+        translate([0, explode*ex_gasket,  0]) color("Gold") render() gasket();
+        translate([0, explode*ex_cover,   0]) color("Tan") render() back_cover();
     }
     if (with_base) {
-        color("BurlyWood") translate([0, 0, -explode*0.5]) base();
+        color("BurlyWood") translate([0, 0, explode*ex_base]) render() base();
         base_transform() case_parts();
     } else {
         case_parts();

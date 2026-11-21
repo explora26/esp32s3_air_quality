@@ -20,9 +20,9 @@ M2 安裝孔、側按鍵高度）；SEN6x 依 Sensirion STEP 模型（`models/se
 |---|---|---|
 | ![](png/assembly.png) | ![](png/assembly_back.png) | ![](png/section.png) |
 
-| 爆炸圖 | 開發板模型 |
-|---|---|
-| ![](png/assembly_exploded.png) | ![](png/board.png) |
+| 爆炸圖（背面） | 爆炸圖（正面） | 開發板模型 |
+|---|---|---|
+| ![](png/assembly_exploded.png) | ![](png/assembly_exploded_front.png) | ![](png/board.png) |
 
 ## 檔案
 
@@ -38,7 +38,7 @@ M2 安裝孔、側按鍵高度）；SEN6x 依 Sensirion STEP 模型（`models/se
 | `parts/back_cover.scad` | 背蓋（感測器座、進/出氣孔） |
 | `parts/gasket.scad` | 進/出氣面密封墊（TPU 列印，或當樣板裁泡棉） |
 | `parts/base.scad` | 傾斜底座 |
-| `assembly.scad` | 組裝預覽；`-D explode=30` 看爆炸圖 |
+| `assembly.scad` | 組裝預覽；`-D explode=1` 看爆炸圖（0–1 之間可看組裝過程） |
 | `section.scad` | 中心剖面預覽 |
 | `stl/` | 以預設參數匯出的 STL |
 
