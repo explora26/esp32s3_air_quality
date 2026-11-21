@@ -64,8 +64,9 @@ boss_z = [outer_h*0.28, outer_h*0.72];
 screw_pts = [for (z = boss_z) each [[bc, z], [outer_w - bc, z]]];
 notch = wall + boss_d + tol;         // 夾層讓開螺絲柱的缺口深度（從外緣量）
 
-// 背蓋 → 夾層 的壓柱（感測器左右兩側，上下各一；避開夾層螺絲頭、穿線槽、側壁螺絲柱）
-cover_posts = [for (x = [12, outer_w - 12], z = [14, outer_h - 5.5]) [x, z]];
+// 夾層固定螺絲柱位置（左右側壁內側各兩個）
+div_boss_pts = [for (x = [div_boss_inset, outer_w - div_boss_inset], z = div_boss_z) [x, z]];
+div_boss_y0  = y_pcb1 + 0.3;        // 螺絲柱前端：PCB 背面後方 0.3 mm（不碰 PCB）
 
 // 底座抬升量
 base_lift = base_floor + total_d*sin(base_tilt) + base_clear*cos(base_tilt);
@@ -174,6 +175,18 @@ module screw_bosses() {
     }
 }
 
+// 夾層固定螺絲柱：從側壁長出，後端面 = 夾層前面（定位夾層）
+module divider_bosses() {
+    for (p = div_boss_pts) difference() {
+        hull() {
+            y_cyl(p[0], p[1], div_boss_d, div_boss_y0, y_div0 - div_boss_y0);
+            translate([p[0] < outer_w/2 ? wall - 0.5 : outer_w - wall - 0.01, div_boss_y0, p[1] - div_boss_d/2])
+                cube([0.51, y_div0 - div_boss_y0, div_boss_d]);
+        }
+        y_cyl(p[0], p[1], div_boss_pilot, div_boss_y0 - 1, y_div0 - div_boss_y0 + 2);
+    }
+}
+
 module body() {
     difference() {
         union() {
@@ -183,6 +196,7 @@ module body() {
             }
             glass_ledge();
             screw_bosses();
+            divider_bosses();
         }
         usb_cutout();
         side_access();
@@ -221,7 +235,7 @@ module divider() {
             divider_outline(y_div0, div_t);
             // 前方墊柱：頂在 PCB 背面的 M2 銅柱上
             for (h = mount_holes) let (p = pcb_pt(h))
-                y_cyl(p[0], p[1], post_d, y_pcb1 + standoff_h, y_div0 - y_pcb1 - standoff_h + 0.01);
+                y_cyl(p[0], p[1], post_d, y_pcb1 + standoff_h + pad_pull_gap, y_div0 - y_pcb1 - standoff_h - pad_pull_gap + 0.01);
         }
         // 封閉空氣層（保留支撐柱、邊框與穿線孔周圍）
         difference() {
@@ -231,9 +245,11 @@ module divider() {
                 translate([x - 1, y_div0, z - 1]) cube([2, div_t, 2]);
             cable_hole_shape(2, y_div0 - 1, div_t + 2);
             for (h = mount_holes) let (p = pcb_pt(h)) y_cyl(p[0], p[1], post_d + 1, y_div0 - 1, div_t + 2);
-            for (p = cover_posts) y_cyl(p[0], p[1], 6, y_div0 - 1, div_t + 2);
+            for (p = div_boss_pts) y_cyl(p[0], p[1], 6, y_div0 - 1, div_t + 2);
         }
         cable_hole_shape(0, y_div0 - 1, div_t + 2);
+        // M2 螺絲孔：從夾層背面鎖進外殼的夾層固定螺絲柱
+        for (p = div_boss_pts) y_cyl(p[0], p[1], div_screw_clear, y_div0 - 1, div_t + 2);
         // M2 螺絲孔：從夾層背面鎖進銅柱
         for (h = mount_holes) let (p = pcb_pt(h))
             y_cyl(p[0], p[1], div_screw_clear, y_pcb1, y_div1 - y_pcb1 + 1);
@@ -297,8 +313,6 @@ module back_cover_shell() {
                 translate([sx0 - rt, outer_d - rh, sz0 - rt]) cube([sx1 - sx0 + 2*rt, rh + 0.01, sz1 - sz0 + 2*rt]);
                 translate([sx0, outer_d - rh - 1, sz0]) cube([sx1 - sx0, rh + 2, sz1 - sz0]);
             }
-            // 壓柱：壓住夾層
-            for (p = cover_posts) y_cyl(p[0], p[1], 5, y_div1, outer_d - y_div1 + 0.01);
         }
         port_holes(outer_d - 1, back_t + 2);
         // 螺絲孔 + 沉頭
