@@ -45,6 +45,7 @@ M2 安裝孔、側按鍵高度）；SEN6x 依 Sensirion STEP 模型（`models/se
 | `parts/base.scad` | 傾斜底座 |
 | `assembly.scad` | 組裝預覽；`-D explode=1` 看爆炸圖（0–1 之間可看組裝過程） |
 | `section.scad` | 中心剖面預覽 |
+| `fit_test_assembly.scad` | 測試件組裝預覽：側邊測試框 + 開發板 + 鍵帽 + 開關撥桿套（`stl/fit_test_assembly.stl` 為組合 STL，僅供檢視，不是列印件） |
 | `side_right.scad` | 右側視圖（鍵帽、SD 卡孔、開關撥桿套） |
 | `stl/` | 以預設參數匯出的 STL |
 
