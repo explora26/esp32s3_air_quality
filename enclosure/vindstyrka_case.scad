@@ -195,12 +195,20 @@ module side_access() {
         translate([wi, sd_pocket_y[0], sd_zc - sd_pocket_w/2 - (wi - fx)])
             cube([0.01, sd_pocket_y[1] - sd_pocket_y[0], sd_pocket_w + 2*(wi - fx)]);
     }
+    // 前方延伸段：往螢幕方向多 sd_pocket_front，底面停在 LCD 面板邊緣外（留 sd_front_wall 牆），不通到殼內
+    py0 = sd_pocket_y[0] - sd_pocket_front;
+    ffx = bx0 + (board_w + panel_w)/2 + 0.1 + sd_front_wall;
+    hull() {
+        translate([ffx, py0, sd_zc - sd_pocket_w/2 - (ffx - fx)]) cube([0.01, sd_pocket_y[0] - py0 + 0.01, sd_pocket_w + 2*(ffx - fx)]);
+        translate([wi, py0, sd_zc - sd_pocket_w/2 - (wi - fx)])
+            cube([0.01, sd_pocket_y[0] - py0 + 0.01, sd_pocket_w + 2*(wi - fx)]);
+    }
     // 喇叭口：側壁內面 → 外表面（Y、Z 都加寬）
     hull() {
-        translate([wi, sd_pocket_y[0], sd_zc - sd_pocket_w/2 - (wi - fx)])
-            cube([0.01, sd_pocket_y[1] - sd_pocket_y[0], sd_pocket_w + 2*(wi - fx)]);
-        translate([outer_w + 0.01, sd_pocket_y[0] - sd_flare[0], sd_zc - sd_pocket_w/2 - (outer_w - fx)])
-            cube([1, sd_pocket_y[1] - sd_pocket_y[0] + sd_flare[0] + sd_flare[1], sd_pocket_w + 2*(outer_w - fx)]);
+        translate([wi, py0, sd_zc - sd_pocket_w/2 - (wi - fx)])
+            cube([0.01, sd_pocket_y[1] - py0, sd_pocket_w + 2*(wi - fx)]);
+        translate([outer_w + 0.01, py0 - sd_flare[0], sd_zc - sd_pocket_w/2 - (outer_w - fx)])
+            cube([1, sd_pocket_y[1] - py0 + sd_flare[0] + sd_flare[1], sd_pocket_w + 2*(outer_w - fx)]);
     }
     translate([sd_bump_x0 - 1, 0, 0])
         hull() for (s = [-1, 1])
