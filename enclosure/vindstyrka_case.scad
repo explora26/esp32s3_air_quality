@@ -65,7 +65,7 @@ screw_pts = [for (z = boss_z) each [[bc, z], [outer_w - bc, z]]];
 notch = wall + boss_d + tol;         // 夾層讓開螺絲柱的缺口深度（從外緣量）
 
 // 夾層固定螺絲柱位置（左右側壁內側各兩個）
-div_boss_pts = concat([for (z = div_boss_z_l) [div_boss_inset, z]], [for (z = div_boss_z_r) [outer_w - div_boss_inset, z]]);
+div_boss_pts = concat([for (z = div_boss_z_l) [div_boss_inset, z]], [for (p = div_boss_pts_r) [outer_w - p[0], p[1]]]);
 div_boss_y0  = y_pcb1 + 0.3;        // 螺絲柱前端：PCB 背面後方 0.3 mm（不碰 PCB）
 
 // 底座抬升量
@@ -182,8 +182,13 @@ sd_floor_x = pcb_side_edge_x + sd_card_out - sd_floor_gap;   // 外側凹槽底
 module sd_wall_bump() {
     sd_zc = pcb_pt([0, sd_z])[1];
     hz = sd_pocket_w/2 + (btn_wall_in - sd_floor_x) + 1.0;   // 涵蓋凹槽斜邊在牆內的範圍
+    // 卡片那一層（PCB 正面之前）：貼近 PCB 內縮邊緣
     translate([sd_bump_x0, sd_bump_y[0], sd_zc - hz])
-        cube([btn_wall_in - sd_bump_x0 + 0.01, sd_bump_y[1] - sd_bump_y[0], 2*hz]);
+        cube([btn_wall_in - sd_bump_x0 + 0.01, y_pcb1 - sd_bump_y[0], 2*hz]);
+    // PCB 背面之後：只到 PCB 完整邊緣外 0.2 mm（讓開邊緣附近的蜂鳴器等元件）
+    xb = bx0 + pcb_off_x + pcb_w + sd_bump_gap;
+    translate([xb, y_pcb1 - 0.01, sd_zc - hz])
+        cube([btn_wall_in - xb + 0.01, sd_bump_y[1] - y_pcb1 + 0.01, 2*hz]);
 }
 
 module side_access() {
@@ -256,7 +261,7 @@ module board_vents() {
     if (bottom_vents) {
         gap = usb_pocket[0]/2 + usb_pocket_wall + 1.5;
         slot_row(wall + 4, usb_x - gap, ya, yb, -1, wall + 2);
-        slot_row(usb_x + gap, outer_w - wall - 4, ya, yb, -1, wall + 2);
+        slot_row(usb_x + gap, outer_w - wall - 7.5, ya, yb, -1, wall + 2);   // 右端讓開右下角夾層螺絲柱
     }
 }
 

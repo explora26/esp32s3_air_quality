@@ -24,7 +24,7 @@ board_parts = [
     ["UART SH1.0",       7.4,  0.0,  7.5,  4.3, 3.0, "Ivory"],
     ["RESET (side)",    pcb_w - pcb_edge_notch - 3.5 + btn_face_out, btn_reset_z - 1.75, 3.5, 3.5, 3.5, "Silver"],
     ["BOOT (side)",     pcb_w - pcb_edge_notch - 3.5 + btn_face_out, btn_boot_z  - 1.75, 3.5, 3.5, 3.5, "Silver"],
-    ["PWR switch",      pcb_w - pcb_edge_notch - 3.5, sw_body_z[0], 3.5, sw_body_z[1] - sw_body_z[0], 3.0, "Silver"],
+    ["PWR switch",      pcb_w - pcb_edge_notch - sw_body_inset - 3.5, sw_body_z[0], 3.5, sw_body_z[1] - sw_body_z[0], 3.0, "Silver"],
 ];
 
 module esp32s3_lcd28b(show_holes = true) {
@@ -53,8 +53,8 @@ module esp32s3_lcd28b(show_holes = true) {
         color("Gainsboro") translate([pcb_w - pcb_edge_notch - sd_slot_l, lcd_t - sd_slot_t, sd_z - sd_slot_w/2])
             cube([sd_slot_l, sd_slot_t, sd_slot_w]);
         // 電源開關撥桿（OFF 位置）
-        color("DimGray") translate([pcb_w - pcb_edge_notch, lcd_t + pcb_t + side_y - 0.75, sw_knob_z - sw_knob_w/2])
-            cube([sw_knob_out, 1.5, sw_knob_w]);
+        color("DimGray") translate([pcb_w - pcb_edge_notch - sw_body_inset, lcd_t + pcb_t + side_y - 0.75, sw_knob_z - sw_knob_w/2])
+            cube([sw_knob_out + sw_body_inset, 1.5, sw_knob_w]);
         // M2 銅柱（圓柱）
         for (h = mount_holes)
             color("Goldenrod") translate([h[0], lcd_t + pcb_t, h[1]]) rotate([-90, 0, 0])
