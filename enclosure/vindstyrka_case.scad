@@ -65,7 +65,7 @@ screw_pts = [for (z = boss_z) each [[bc, z], [outer_w - bc, z]]];
 notch = wall + boss_d + tol;         // 夾層讓開螺絲柱的缺口深度（從外緣量）
 
 // 夾層固定螺絲柱位置（左右側壁內側各兩個）
-div_boss_pts = concat([for (z = div_boss_z_l) [div_boss_inset, z]], [for (p = div_boss_pts_r) [outer_w - p[0], p[1]]]);
+div_boss_pts = concat([for (p = div_boss_pts_l) [p[0], p[1]]], [for (p = div_boss_pts_r) [outer_w - p[0], p[1]]]);
 div_boss_y0  = y_pcb1 + 0.3;        // 螺絲柱前端：PCB 背面後方 0.3 mm（不碰 PCB）
 
 // 底座抬升量
