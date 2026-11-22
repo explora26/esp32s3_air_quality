@@ -1,4 +1,4 @@
-// 測試件組裝預覽：側邊 / 底部測試框 + 開發板 + RESET/BOOT 鍵帽 + 電源開關撥桿套
+// 測試件組裝預覽：側邊 / 底部測試框（含一體式彈片按鍵）+ 開發板 + 電源開關撥桿套
 // （組裝位置，不是列印方向）
 include <vindstyrka_case.scad>
 fit_depth = 14;
@@ -10,6 +10,5 @@ color("WhiteSmoke") render() intersection() {
 }
 board_in_case();
 translate([explode_side, 0, 0]) {
-    color("DarkOrange") button_caps_in_case();
     color("DarkOrange") switch_slider_in_case();
 }

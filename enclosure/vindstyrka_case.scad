@@ -145,36 +145,26 @@ module usb_cutout() {
 pcb_side_edge_x = bx0 + pcb_off_x + pcb_w - pcb_edge_notch;   // PCB 右緣內縮段（側按鍵、開關、SD 所在）
 btn_face_x = pcb_side_edge_x + btn_face_out;   // 側按鍵按壓面
 btn_wall_in = outer_w - wall;                          // 側壁內側面
-module button_cap(extra = 0, marks = 0) {
-    flat = 0.3;    // 側邊削平，方便橫躺列印
-    x0 = btn_face_x + btn_pretravel - extra;   // 按桿前端
-    difference() {
-        union() {
-            // 內側按桿
-            translate([x0, 0, 0]) rotate([0, 90, 0])
-                cylinder(d = btn_nub_d, h = btn_wall_in - btn_flange_t - x0 + 0.01);
-            // 凸緣
-            translate([btn_wall_in - btn_flange_t, 0, 0]) rotate([0, 90, 0])
-                cylinder(d = btn_flange_d, h = btn_flange_t);
-            // 外露按桿（前端倒圓角）
-            translate([btn_wall_in - 0.01, 0, 0]) rotate([0, 90, 0])
-                cylinder(d = btn_stem_d, h = wall + btn_protrude - 0.4 + 0.01);
-            translate([outer_w + btn_protrude - 0.4, 0, 0]) rotate([0, 90, 0])
-                cylinder(d1 = btn_stem_d, d2 = btn_stem_d - 0.8, h = 0.4);
+// RESET / BOOT 一體式彈片按鍵
+btn_flex_pts = [for (z = [btn_reset_z, btn_boot_z]) [y_pcb1 + side_y, pcb_pt([0, z])[1]]];   // [y 凸點, z]
+module button_flex_cut() {
+    for (p = btn_flex_pts) {
+        zc = p[1]; w = btn_flex_w; g = btn_flex_gap; y0 = btn_flex_y[0]; y1 = btn_flex_y[1];
+        // U 形縫（左右兩側 + 自由端），貫穿側壁
+        difference() {
+            translate([btn_wall_in - 1, y0, zc - w/2 - g]) cube([wall + 2, y1 - y0 + g, w + 2*g]);
+            translate([btn_wall_in - 2, y0 - 1, zc - w/2]) cube([wall + 4, y1 - y0 + 1, w]);
         }
-        // 削平一側（-Y 側）
-        translate([x0 - 1, -btn_flange_d/2 - 1, -btn_flange_d]) cube([20, 1 + flat, 2*btn_flange_d]);
-        // 辨識缺口：凸緣外緣 marks 個小缺口
-        for (i = [0 : marks - 1]) if (marks > 0)
-            rotate([30*i - 30*(marks - 1)/2, 0, 0])
-                translate([btn_wall_in - btn_flange_t - 0.01, -0.35, btn_flange_d/2 - 0.5]) cube([btn_flange_t + 0.02, 0.7, 1]);
+        // 彈片從內側削薄
+        translate([btn_wall_in - 1, y0, zc - w/2]) cube([wall - btn_flex_t + 1, y1 - y0, w]);
     }
 }
-
-module button_caps_in_case() {
-    for (z = [btn_reset_z, btn_boot_z])
-        translate([0, y_pcb1 + side_y, pcb_pt([0, z])[1]]) button_cap();
+module button_nubs() {
+    for (p = btn_flex_pts)
+        translate([btn_face_x + btn_pretravel, p[0], p[1]]) rotate([0, 90, 0])
+            cylinder(d = btn_nub_d, h = outer_w - btn_flex_t - btn_face_x - btn_pretravel + 0.01);
 }
+
 
 // SD 區側壁往內加厚：從側壁內面延伸到 PCB 內縮邊緣前 sd_bump_gap
 sd_bump_x0 = pcb_side_edge_x + sd_bump_gap;
@@ -193,9 +183,6 @@ module sd_wall_bump() {
 
 module side_access() {
     y = y_pcb1 + side_y;
-    for (z = [btn_reset_z, btn_boot_z])
-        translate([outer_w - wall - 1, y, pcb_pt([0, z])[1]]) rotate([0, 90, 0])
-            cylinder(d = btn_hole_d, h = wall + 2);
     // microSD：外側凹槽（Z 方向斜邊）挖到卡片端面前 sd_floor_gap，凹槽底開卡片插槽
     sd_zc = pcb_pt([0, sd_z])[1];
     fx = sd_floor_x;
@@ -310,6 +297,7 @@ module divider_bosses() {
 }
 
 module body(with_divider_bosses = true) {
+    union() {
     difference() {
         union() {
             difference() {
@@ -326,6 +314,9 @@ module body(with_divider_bosses = true) {
         side_access();
         board_vents();
         sensor_bay_vents();
+        button_flex_cut();
+    }
+    button_nubs();
     }
 }
 
@@ -526,7 +517,7 @@ module assembly(explode = 0, with_base = true, show_body = true) {
         translate([0, explode*ex_sensor,  0]) sensor_dummy();
         translate([0, explode*ex_gasket,  0]) color("Gold") render() gasket();
         translate([0, explode*ex_cover,   0]) color("Tan") render() back_cover();
-        translate([explode*ex_side, 0, 0]) color("DarkOrange") { button_caps_in_case(); switch_slider_in_case(); }
+        translate([explode*ex_side, 0, 0]) color("DarkOrange") switch_slider_in_case();
     }
     if (with_base) {
         color("BurlyWood") translate([0, 0, explode*ex_base]) render() base();
