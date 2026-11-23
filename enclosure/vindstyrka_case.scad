@@ -222,7 +222,7 @@ module side_access() {
 
 // 電源開關撥桿套（組裝位置、OFF 位置）：XZ 平面輪廓沿 Y 擠出 sl_stem，可平放列印
 knob_tip_x = pcb_side_edge_x + sw_knob_out;
-module switch_slider_2d() {
+module switch_slider_2d(tip_adj = 0) {   // tip_adj：槽底位置微調（+ 槽較深 / − 槽較淺），測試組用
     zc = 0;
     gap = sw_knob_w/2 + 0.15;
     // 外露桿（端面小倒角）
@@ -241,7 +241,7 @@ module switch_slider_2d() {
     xt = pcb_side_edge_x + sl_pcb_gap;
     difference() {
         translate([xt, -sl_half_len]) square([btn_wall_in - sl_plate_t - xt + 0.01, 2*sl_half_len]);
-        translate([xt - 1, -gap]) square([knob_tip_x + sl_tip_gap - xt + 1, 2*gap]);
+        translate([xt - 1, -gap]) square([knob_tip_x + sl_tip_gap + tip_adj - xt + 1, 2*gap]);
     }
 }
 

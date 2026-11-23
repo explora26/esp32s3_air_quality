@@ -38,6 +38,7 @@ M2 安裝孔、側按鍵高度）；SEN6x 依 Sensirion STEP 模型（`models/se
 | `parts/back_cover.scad` | 背蓋（感測器座、進/出氣孔） |
 | `parts/gasket.scad` | 進/出氣面密封墊（TPU 列印，或當樣板裁泡棉） |
 | `parts/switch_slider.scad` | 電源開關撥桿套 |
+| `parts/switch_slider_set.scad` | 撥桿套測試組：5 種叉口槽深（編號 1–5 = −0.30 / −0.15 / 0 / +0.15 / +0.30 mm），挑好後把位移加到 `sw_knob_out` |
 | `parts/fit_test_glass.scad` | 玻璃密合度測試框（主殼體最前面 4 mm） |
 | `parts/fit_test_side.scad` | 側邊 / 底部開孔測試框（前 14 mm：按鍵、開關、SD 卡槽、USB-C 凹槽） |
 | `parts/fit_test_corner.scad` | 玻璃圓角比對片（R2.0 / R2.5 / R3.0） |
