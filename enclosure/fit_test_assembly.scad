@@ -5,7 +5,7 @@ fit_depth = 14;
 explode_side = 0;   // > 0：鍵帽與撥桿套往外拉開檢視
 
 color("WhiteSmoke") render() intersection() {
-    body(with_divider_bosses = false);
+    body();
     translate([-1, -1, -1]) cube([outer_w + 2, fit_depth + 1, outer_h + 2]);
 }
 board_in_case();

@@ -64,9 +64,6 @@ boss_z = [outer_h*0.28, outer_h*0.72];
 screw_pts = [for (z = boss_z) each [[bc, z], [outer_w - bc, z]]];
 notch = wall + boss_d + tol;         // 夾層讓開螺絲柱的缺口深度（從外緣量）
 
-// 夾層固定螺絲柱位置（左右側壁內側各兩個）
-div_boss_pts = concat([for (p = div_boss_pts_l) [p[0], p[1]]], [for (p = div_boss_pts_r) [outer_w - p[0], p[1]]]);
-div_boss_y0  = y_pcb1 + 0.3;        // 螺絲柱前端：PCB 背面後方 0.3 mm（不碰 PCB）
 
 // 底座抬升量
 base_lift = base_floor + total_d*sin(base_tilt) + base_clear*cos(base_tilt);
@@ -106,13 +103,13 @@ module cavity() {
     translate([wall, 0, wall]) xz_prism(inner_w, inner_h, glass_r + glass_tol, outer_d + 1, -1);
 }
 
-// 玻璃承台：玻璃背面 + 膠的位置，向內凸出 ledge_w
+// 玻璃承台：玻璃背面 + 膠的位置，左右向內凸出 ledge_w_x、上下 ledge_w
 y_ledge0 = glass_t + tape_t;
 module glass_ledge() {
     difference() {
         translate([wall, 0, wall]) xz_prism(inner_w, inner_h, glass_r + glass_tol, ledge_t, y_ledge0);
-        translate([wall + glass_tol + ledge_w, 0, wall + glass_tol + ledge_w])
-            xz_prism(board_w - 2*ledge_w, board_h - 2*ledge_w, 0.5, ledge_t + 2, y_ledge0 - 1);
+        translate([wall + glass_tol + ledge_w_x, 0, wall + glass_tol + ledge_w])
+            xz_prism(board_w - 2*ledge_w_x, board_h - 2*ledge_w, 0.5, ledge_t + 2, y_ledge0 - 1);
     }
 }
 
@@ -257,13 +254,13 @@ module switch_slider_in_case() {
 
 // 電子艙散熱槽（PCB 背面與夾層之間的風道，底進頂出）
 module board_vents() {
-    ya = y_pcb1 + 0.5; yb = y_div0 - 0.3;
+    ya = y_pcb1 + 0.5; yb = y_div0 - corner_plate_t - 0.2;   // 後端停在角板前，角板兩端完整接在上下壁
     if (top_vents)
         slot_row(wall + 4, outer_w - wall - 4, ya, yb, outer_h - wall - 1, wall + 2);
     if (bottom_vents) {
         gap = usb_pocket[0]/2 + usb_pocket_wall + 1.5;
         slot_row(wall + 4, usb_x - gap, ya, yb, -1, wall + 2);
-        slot_row(usb_x + gap, outer_w - wall - 7.5, ya, yb, -1, wall + 2);   // 右端讓開右下角夾層螺絲柱
+        slot_row(usb_x + gap, outer_w - wall - 4, ya, yb, -1, wall + 2);
     }
 }
 
@@ -299,19 +296,26 @@ module screw_bosses() {
     }
 }
 
-// 夾層固定螺絲柱：從側壁長出，後端面 = 夾層前面（定位夾層）
-module divider_bosses() {
-    for (p = div_boss_pts) difference() {
-        hull() {
-            y_cyl(p[0], p[1], div_boss_d, div_boss_y0, y_div0 - div_boss_y0);
-            translate([p[0] < outer_w/2 ? wall - 0.5 : outer_w - wall - 0.01, div_boss_y0, p[1] - div_boss_d/2])
-                cube([0.51, y_div0 - div_boss_y0, div_boss_d]);
+// 外殼鎖銅柱的角板：每個角一條 45° 斜橋（兩端接側壁與上 / 下壁，正面朝下列印時是直線橋接，免支撐），
+// 中間橫過銅柱正後方，開 M2 通孔。角板後面 = 夾層前面，前面離銅柱頂 pad_pull_gap。
+y_plate0 = y_div0 - corner_plate_t;
+module corner_plates() {
+    for (h = mount_holes) let (p = pcb_pt(h),
+            sx = p[0] < outer_w/2 ? -1 : 1, sz = p[1] < outer_h/2 ? -1 : 1,
+            wx = sx < 0 ? wall - 0.3 : outer_w - wall + 0.3,     // 側壁內面（埋進 0.3）
+            wz = sz < 0 ? wall - 0.3 : outer_h - wall + 0.3,
+            dx = abs(wx - p[0]), dz = abs(wz - p[1]),
+            a = [wx, p[1] - sz*dx], b = [p[0] - sx*dz, wz])
+        difference() {
+            hull() {
+                y_cyl(a[0], a[1], corner_plate_w, y_plate0, corner_plate_t);
+                y_cyl(b[0], b[1], corner_plate_w, y_plate0, corner_plate_t);
+            }
+            y_cyl(p[0], p[1], div_screw_clear, y_plate0 - 1, corner_plate_t + 2);
         }
-        y_cyl(p[0], p[1], div_boss_pilot, div_boss_y0 - 1, y_div0 - div_boss_y0 + 2);
-    }
 }
 
-module body(with_divider_bosses = true) {
+module body(with_corner_plates = true) {
     union() {
     difference() {
         union() {
@@ -323,7 +327,7 @@ module body(with_divider_bosses = true) {
             screw_bosses();
             usb_pocket_shell();
             sd_wall_bump();
-            if (with_divider_bosses) divider_bosses();
+            if (with_corner_plates) intersection() { corner_plates(); outer_shell_solid(); }
         }
         usb_cutout();
         side_access();
@@ -366,9 +370,6 @@ module divider() {
     difference() {
         union() {
             divider_outline(y_div0, div_t);
-            // 前方墊柱：頂在 PCB 背面的 M2 銅柱上
-            for (h = mount_holes) let (p = pcb_pt(h))
-                y_cyl(p[0], p[1], post_d, y_pcb1 + standoff_h + pad_pull_gap, y_div0 - y_pcb1 - standoff_h - pad_pull_gap + 0.01);
         }
         // 封閉空氣層（保留支撐柱、邊框與穿線孔周圍）
         difference() {
@@ -378,12 +379,9 @@ module divider() {
                 translate([x - 1, y_div0, z - 1]) cube([2, div_t, 2]);
             cable_hole_shape(2, y_div0 - 1, div_t + 2);
             for (h = mount_holes) let (p = pcb_pt(h)) y_cyl(p[0], p[1], post_d + 1, y_div0 - 1, div_t + 2);
-            for (p = div_boss_pts) y_cyl(p[0], p[1], 6, y_div0 - 1, div_t + 2);
         }
         cable_hole_shape(0, y_div0 - 1, div_t + 2);
-        // M2 螺絲孔：從夾層背面鎖進外殼的夾層固定螺絲柱
-        for (p = div_boss_pts) y_cyl(p[0], p[1], div_screw_clear, y_div0 - 1, div_t + 2);
-        // M2 螺絲孔：從夾層背面鎖進銅柱
+        // M2 螺絲孔：從夾層背面穿過外殼角板鎖進銅柱
         for (h = mount_holes) let (p = pcb_pt(h))
             y_cyl(p[0], p[1], div_screw_clear, y_pcb1, y_div1 - y_pcb1 + 1);
     }

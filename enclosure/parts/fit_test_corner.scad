@@ -19,8 +19,8 @@ module corner_piece(r, idx) {
         translate([wall, wall, -1]) linear_extrude(y_ledge0 + 1)
             rrect2d(board_w + 2*glass_tol, board_h + 2*glass_tol, r + glass_tol);
         // 承台開口
-        translate([wall + glass_tol + ledge_w, wall + glass_tol + ledge_w, -1]) linear_extrude(depth + 2)
-            rrect2d(board_w - 2*ledge_w, board_h - 2*ledge_w, 0.5);
+        translate([wall + glass_tol + ledge_w_x, wall + glass_tol + ledge_w, -1]) linear_extrude(depth + 2)
+            rrect2d(board_w - 2*ledge_w_x, board_h - 2*ledge_w, 0.5);
         // 辨識缺口（外緣）
         for (i = [0 : idx]) translate([corner_r + 3 + i*2.5, -0.01, depth - 1]) cube([1.2, 0.8, 1.01]);
     }
