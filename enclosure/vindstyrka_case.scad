@@ -235,10 +235,14 @@ module switch_slider_2d() {
     pl0 = -sl_stem/2 - 0.2 - sw_travel - sl_cover;
     pl1 =  sl_stem/2 + sw_travel + 1.2;
     translate([btn_wall_in - sl_plate_t, pl0]) square([sl_plate_t, pl1 - pl0]);
-    // 叉口兩齒（夾住撥桿）
-    for (s = [-1, 1])
-        translate([knob_tip_x - sl_reach, s > 0 ? gap : -gap - sl_tine_t])
-            square([btn_wall_in - sl_plate_t - knob_tip_x + sl_reach + 0.01, sl_tine_t]);
+    // 叉口：粗塊（Z 總高 2*sl_half_len）中間挖撥桿槽，槽底停在撥桿末端外 sl_tip_gap。
+    // 撥桿套往外靠側壁、往內靠槽底頂住撥桿末端，X 方向被夾住，推的時候不會往內退而左右擺。
+    // 齒尖停在 PCB 內縮邊緣外 sl_pcb_gap，主板從背面裝入時不會撞到。
+    xt = pcb_side_edge_x + sl_pcb_gap;
+    difference() {
+        translate([xt, -sl_half_len]) square([btn_wall_in - sl_plate_t - xt + 0.01, 2*sl_half_len]);
+        translate([xt - 1, -gap]) square([knob_tip_x + sl_tip_gap - xt + 1, 2*gap]);
+    }
 }
 
 module switch_slider() {
