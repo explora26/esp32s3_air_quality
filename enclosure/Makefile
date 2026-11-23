@@ -5,7 +5,7 @@
 
 OPENSCAD ?= openscad
 XVFB     := $(shell command -v xvfb-run >/dev/null 2>&1 && echo "xvfb-run -a")
-PARTS    := body divider back_cover base gasket switch_slider switch_slider_set switch_slider_set2 fit_test_glass fit_test_corner fit_test_side
+PARTS    := body divider back_cover base gasket switch_slider fit_test_glass fit_test_corner fit_test_side
 DEPS     := params.scad vindstyrka_case.scad board_esp32s3_lcd28b.scad
 
 STLS := $(PARTS:%=stl/%.stl) models/esp32s3_lcd28b.stl
