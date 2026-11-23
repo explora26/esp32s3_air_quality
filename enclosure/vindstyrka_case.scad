@@ -110,6 +110,10 @@ module glass_ledge() {
         translate([wall, 0, wall]) xz_prism(inner_w, inner_h, glass_r + glass_tol, ledge_t, y_ledge0);
         translate([wall + glass_tol + ledge_w_x, 0, wall + glass_tol + ledge_w])
             xz_prism(board_w - 2*ledge_w_x, board_h - 2*ledge_w, 0.5, ledge_t + 2, y_ledge0 - 1);
+        // 電源開關撥桿讓位缺口：主板模組從正面放入時撥桿末端要通過承台（OFF ~ ON 範圍都讓開），
+        // 只挖承台內緣一小段，在玻璃黑邊後面，正面看不到
+        let (z0 = pcb_pt([0, sw_knob_z])[1] - sw_knob_w/2 - 0.3, z1 = pcb_pt([0, sw_knob_z])[1] + sw_travel + sw_knob_w/2 + 0.3)
+            translate([outer_w/2, y_ledge0 - 1, z0]) cube([knob_tip_x + 0.2 - outer_w/2, ledge_t + 2, z1 - z0]);
     }
 }
 
