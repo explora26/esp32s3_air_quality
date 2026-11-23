@@ -237,9 +237,9 @@ module switch_slider_2d(reach_adj = 0) {   // reach_adj：齒往開關方向多�
     translate([btn_wall_in - sl_plate_t, pl0]) square([sl_plate_t, pl1 - pl0]);
     // 叉口：粗塊（Z 總高 2*sl_half_len）中間挖撥桿槽，槽底停在撥桿末端外 sl_tip_gap。
     // 撥桿套往外靠側壁、往內靠槽底頂住撥桿末端，X 方向被夾住，推的時候不會往內退而左右擺。
-    // 齒尖位置：PCB 內縮邊緣外 sl_pcb_gap 再往內 reach_adj（齒在 PCB 背面之後，主板從正面放入不會撞到；
-    // 最長到開關本體側面前 0.15）
-    xt = max(pcb_side_edge_x + sl_pcb_gap - reach_adj, pcb_side_edge_x - sw_body_inset + 0.15);
+    // 齒尖位置：PCB 內縮邊緣外 sl_pcb_gap 再往內 reach_adj（齒在 PCB 背面之後，主板從正面放入不會撞到）。
+    // 依圖面開關本體側面在內縮邊緣內 0.7，但實測 +0.75 齒尖與本體仍有間隙，故不設上限，以實測為準。
+    xt = pcb_side_edge_x + sl_pcb_gap - reach_adj;
     difference() {
         translate([xt, -sl_half_len]) square([btn_wall_in - sl_plate_t - xt + 0.01, 2*sl_half_len]);
         translate([xt - 1, -gap]) square([knob_tip_x + sl_tip_gap - xt + 1, 2*gap]);
