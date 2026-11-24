@@ -44,6 +44,7 @@ M2 安裝孔、側按鍵高度）；SEN6x 依 Sensirion STEP 模型（`models/se
 | `parts/base.scad` | 傾斜底座 |
 | `assembly.scad` | 組裝預覽；`-D explode=1` 看爆炸圖（0–1 之間可看組裝過程） |
 | `section.scad` | 中心剖面預覽 |
+| `custom_test.scad` | 自行調整的測試模型：用 OpenSCAD Customizer 改參數、選測試件後匯出（見「自行調整測試模型」） |
 | `fit_test_assembly.scad` | 測試件組裝預覽：側邊測試框（含彈片按鍵）+ 開發板 + 開關撥桿套（`stl/fit_test_assembly.stl` 為組合 STL，僅供檢視，不是列印件） |
 | `side_right.scad` | 右側視圖（彈片按鍵、SD 卡槽、開關撥桿套） |
 | `stl/` | 以預設參數匯出的 STL |
@@ -143,6 +144,19 @@ PCB 1.6 mm；背面銅柱 4.2 mm、排母 4.0 mm。）
    平常就壓著 → 改大。位置對不準 → `btn_reset_z` / `btn_boot_z`。
 3. **電源開關撥桿套**：上下撥能切換 ON / OFF。撥不動或叉口沒夾到撥桿 → 調 `sw_knob_z`、`sw_travel`、`sw_knob_out`。
 4. **microSD**：卡能插入、推到底會卡住、再推會彈出且能用指尖捏出來。插槽偏上 / 下 → 調 `sd_z`。
+
+### 自行調整測試模型（OpenSCAD Customizer）
+
+`custom_test.scad` 把常需要試的尺寸做成 Customizer 參數，不用改程式碼就能自己出測試件：
+
+1. 安裝 [OpenSCAD](https://openscad.org/downloads.html)（2021.01 以上），打開 `enclosure/custom_test.scad`
+   （整個 `enclosure/` 資料夾要一起下載，它會引用 `vindstyrka_case.scad`、`params.scad`、`models/`）。
+2. 選單「視窗 → Customizer」打開參數面板，`piece` 選要印的測試件（側邊測試框、玻璃框、撥桿套、夾層、完整外殼）。
+3. 調整參數（玻璃公差 / 圓角、承台寬、SD 位置、彈片按鍵、撥桿套齒長、USB 凹槽深度、測試框深度）。
+4. F6 算圖 → F7 匯出 STL。調好的一組值可以按 Customizer 上方的「+」存成預設組（存在 `custom_test.json`）。
+
+這裡的值只影響 `custom_test.scad` 匯出的模型，不會改到正式零件；試出滿意的值後，再寫回 `params.scad`。
+`custom_test.scad` 的預設值是寫死的，之後 `params.scad` 若有改動，要把對應的預設值一起更新。
 
 ## 列印設定
 
