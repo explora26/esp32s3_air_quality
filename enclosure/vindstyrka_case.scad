@@ -171,17 +171,17 @@ sd_floor_x = pcb_side_edge_x + sd_card_out - sd_floor_gap;   // 外側凹槽底
 module sd_wall_bump() {
     sd_zc = pcb_pt([0, sd_z])[1];
     hz = sd_pocket_w/2 + (btn_wall_in - sd_floor_x) + 1.0;   // 涵蓋凹槽斜邊在牆內的範圍
+    // Z 範圍：下端涵蓋凹槽斜邊；上端一路補到 BOOT 彈片 U 形縫下緣，
+    // 否則凹槽喇叭口與彈片縫之間只剩約 1 mm 的薄肋（切片只有兩條線，容易破）
+    z0 = sd_zc - hz;
+    z1 = max(sd_zc + hz, pcb_pt([0, btn_boot_z])[1] - btn_flex_w/2 - btn_flex_gap);
     // 卡片那一層（PCB 正面之前）：貼近 PCB 內縮邊緣
-    translate([sd_bump_x0, sd_bump_y[0], sd_zc - hz])
-        cube([btn_wall_in - sd_bump_x0 + 0.01, y_pcb1 - sd_bump_y[0], 2*hz]);
-    // 深槽前方封口：LCD 模組邊緣之外（x > 面板邊 + 0.1），從玻璃承台後方補到加厚區
-    xf = bx0 + (board_w + panel_w)/2 + 0.1;
-    translate([xf, y_ledge0 + ledge_t - 0.01, sd_zc - hz])
-        cube([btn_wall_in - xf + 0.01, sd_bump_y[0] - y_ledge0 - ledge_t + 0.02, 2*hz]);
+    translate([sd_bump_x0, sd_bump_y[0], z0])
+        cube([btn_wall_in - sd_bump_x0 + 0.01, y_pcb1 - sd_bump_y[0], z1 - z0]);
     // PCB 背面之後：只到 PCB 完整邊緣外 0.2 mm（讓開邊緣附近的蜂鳴器等元件）
     xb = bx0 + pcb_off_x + pcb_w + sd_bump_gap;
-    translate([xb, y_pcb1 - 0.01, sd_zc - hz])
-        cube([btn_wall_in - xb + 0.01, sd_bump_y[1] - y_pcb1 + 0.01, 2*hz]);
+    translate([xb, y_pcb1 - 0.01, z0])
+        cube([btn_wall_in - xb + 0.01, sd_bump_y[1] - y_pcb1 + 0.01, z1 - z0]);
 }
 
 module side_access() {
@@ -190,6 +190,11 @@ module side_access() {
     sd_zc = pcb_pt([0, sd_z])[1];
     fx = sd_floor_x;
     wi = btn_wall_in;   // 側壁內面
+    // 凹槽上緣距 BOOT 彈片 U 形縫至少 1.5 mm（避免兩者之間只剩薄肋）
+    zcap = pcb_pt([0, btn_boot_z])[1] - btn_flex_w/2 - btn_flex_gap - 1.5;
+    intersection() {
+    translate([-1, -1, -1]) cube([outer_w + 3, outer_d + 2, zcap + 1]);
+    union() {
     // 深槽：凹槽底 → 側壁內面（在加厚區內，Y 不加寬，Z 方向 45° 斜邊）
     hull() {
         translate([fx, sd_pocket_y[0], sd_zc - sd_pocket_w/2]) cube([0.01, sd_pocket_y[1] - sd_pocket_y[0], sd_pocket_w]);
@@ -210,6 +215,8 @@ module side_access() {
             cube([0.01, sd_pocket_y[1] - py0, sd_pocket_w + 2*(wi - fx)]);
         translate([outer_w + 0.01, py0 - sd_flare[0], sd_zc - sd_pocket_w/2 - (outer_w - fx)])
             cube([1, sd_pocket_y[1] - py0 + sd_flare[0] + sd_flare[1], sd_pocket_w + 2*(outer_w - fx)]);
+    }
+    }
     }
     translate([sd_bump_x0 - 1, 0, 0])
         hull() for (s = [-1, 1])
