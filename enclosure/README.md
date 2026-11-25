@@ -152,7 +152,7 @@ PCB 1.6 mm；背面銅柱 4.2 mm、排母 4.0 mm。）
 1. 安裝 [OpenSCAD](https://openscad.org/downloads.html)（2021.01 以上），打開 `enclosure/custom_test.scad`
    （整個 `enclosure/` 資料夾要一起下載，它會引用 `vindstyrka_case.scad`、`params.scad`、`models/`）。
 2. 選單「視窗 → Customizer」打開參數面板，`piece` 選要印的測試件（側邊測試框、玻璃框、撥桿套、夾層、完整外殼）。
-3. 調整參數（玻璃公差 / 圓角、承台寬、SD 位置、彈片按鍵、撥桿套齒長、USB 凹槽深度、測試框深度）。
+3. 調整參數（玻璃公差 / 圓角、承台寬、SD 位置與開口大小、彈片按鍵、撥桿套齒長、USB 凹槽深度、測試框深度）。
 4. F6 算圖 → F7 匯出 STL。調好的一組值可以按 Customizer 上方的「+」存成預設組（存在 `custom_test.json`）。
 
 這裡的值只影響 `custom_test.scad` 匯出的模型，不會改到正式零件；試出滿意的值後，再寫回 `params.scad`。
