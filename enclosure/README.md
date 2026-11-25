@@ -158,6 +158,11 @@ PCB 1.6 mm；背面銅柱 4.2 mm、排母 4.0 mm。）
 這裡的值只影響 `custom_test.scad` 匯出的模型，不會改到正式零件；試出滿意的值後，再寫回 `params.scad`。
 `custom_test.scad` 的預設值是寫死的，之後 `params.scad` 若有改動，要把對應的預設值一起更新。
 
+### 轉成 STEP（FreeCAD）
+
+OpenSCAD 只能匯出 STL。需要 STEP 時用 FreeCAD 轉：「巨集 → 巨集...」執行 `tools/stl_to_step.FCMacro`，
+選 `stl/` 資料夾，每個零件會產生同名 `.step`。轉出的是三角面拼成的實體（可量測、加工、組裝，但圓角 / 圓孔是小平面）。
+
 ## 列印設定
 
 | 零件 | 方向 | 支撐 | 備註 |

@@ -1,0 +1,42 @@
+# -*- coding: utf-8 -*-
+# stl_to_step.FCMacro — 把資料夾裡的 STL 批次轉成 STEP（FreeCAD 0.20 以上）
+#
+# 用法：FreeCAD →「巨集 → 巨集...」→ 指到這個檔案 → 執行，選 STL 所在資料夾（例如 enclosure/stl）。
+# 每個 xxx.stl 會在同一資料夾產生 xxx.step。
+# 轉出的是「三角面拼成的實體」：可匯入 Fusion 360 / SolidWorks 量測、加工、組裝，
+# 但圓角 / 圓孔是許多小平面，不能直接改圓角半徑等原始特徵。
+
+import os
+import FreeCAD
+import Mesh
+import Part
+from PySide import QtGui
+
+SKIP = {"fit_test_assembly.stl"}   # 組合預覽檔，不是零件
+TOLERANCE = 0.1                    # 縫合公差（mm）
+
+folder = QtGui.QFileDialog.getExistingDirectory(None, "選擇 STL 所在資料夾")
+if folder:
+    done, failed = [], []
+    for fn in sorted(os.listdir(folder)):
+        if not fn.lower().endswith(".stl") or fn in SKIP:
+            continue
+        src = os.path.join(folder, fn)
+        dst = os.path.join(folder, fn[:-4] + ".step")
+        try:
+            mesh = Mesh.Mesh(src)
+            shape = Part.Shape()
+            shape.makeShapeFromMesh(mesh.Topology, TOLERANCE)
+            solid = Part.Solid(Part.Shell(shape.Faces))
+            try:
+                solid = solid.removeSplitter()   # 合併共平面的三角面，檔案變小、平面變乾淨
+            except Exception:
+                pass
+            solid.exportStep(dst)
+            done.append(fn)
+            FreeCAD.Console.PrintMessage("OK  %s -> %s\n" % (fn, os.path.basename(dst)))
+        except Exception as e:
+            failed.append(fn)
+            FreeCAD.Console.PrintError("失敗 %s: %s\n" % (fn, e))
+    QtGui.QMessageBox.information(None, "STL → STEP",
+        "完成 %d 個\n失敗 %d 個%s" % (len(done), len(failed), ("：\n" + "\n".join(failed)) if failed else ""))
