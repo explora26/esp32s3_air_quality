@@ -488,19 +488,33 @@ module base_transform() {
 module base() {
     m = base_margin;
     zb = -(base_clear + base_floor + 30);
+    H = max(base_pocket, base_side_h);
+    // 後方降低段：感測器進氣口左右各留 3 mm
+    bx0 = min(in_round_c[0] - in_round_d/2, in_square_c[0] - in_square_s/2) - 3;
+    bx1 = max(in_round_c[0] + in_round_d/2, in_square_c[0] + in_square_s/2) + 3;
+    ux = outer_w/2;
     intersection() {
-        translate([-m - 1, -m - 1, 0]) cube([outer_w + 2*m + 2, total_d + 2*m + 20, base_lift + base_pocket + 5]);
+        translate([-m - 1, -m - 1, 0]) cube([outer_w + 2*m + 2, total_d + 2*m + 20, base_lift + H + 15]);
         base_transform() difference() {
-            translate([-m, -m, zb]) linear_extrude(-zb + base_pocket) rrect2d(outer_w + 2*m, total_d + 2*m, corner_r + m);
+            translate([-m, -m, zb]) linear_extrude(-zb + H) rrect2d(outer_w + 2*m, total_d + 2*m, corner_r + m);
             // 外殼插槽
             translate([-tol, 0, -tol]) xz_prism(outer_w + 2*tol, outer_h + 2*tol, corner_r + tol, total_d + 2*tol, -tol);
-            // 下方腔室
+            // 正面維持 base_pocket 高，左右圍牆以 45° 斜坡升高（列印不懸空）
+            translate([-m - 1, 0, 0]) rotate([90, 0, 90]) linear_extrude(outer_w + 2*m + 2)
+                polygon([[-m - 2, base_pocket], [base_ramp_y, base_pocket],
+                         [base_ramp_y + H + 1 - base_pocket, H + 1], [-m - 2, H + 1]]);
+            // 後方圍牆在感測器進氣口下方降低（兩側 45° 斜邊）
+            if (base_back_low < H)
+                translate([0, total_d + m + 1, 0]) rotate([90, 0, 0]) linear_extrude(m + 2)
+                    polygon([[bx0, base_back_low], [bx1, base_back_low],
+                             [bx1 + H + 1 - base_back_low, H + 1], [bx0 - (H + 1 - base_back_low), H + 1]]);
+            // 下方腔室（上方由外殼底面蓋住，不懸空）
             translate([wall, 1.5, -base_clear]) cube([outer_w - 2*wall, total_d - 3, base_clear + 0.01]);
-            // 後方出線口
-            translate([outer_w/2 - 9, total_d/2, -base_clear]) cube([18, total_d, base_clear - 2.5]);
-            // 正面與兩側進氣口
-            translate([5, -m - 1, -base_clear + 2]) cube([outer_w - 10, total_d/2, base_clear - 5]);
-            translate([-m - 1, 6, -base_clear + 2]) cube([outer_w + 2*m + 2, total_d - 12, base_clear - 5]);
+            // 後方出線口：頂部 45° 尖頂，列印不需支撐
+            hull() {
+                translate([ux - 9, total_d/2, -base_clear]) cube([18, total_d, base_clear - 2.5 - 9]);
+                translate([ux - 0.01, total_d/2, -2.5 - 0.01]) cube([0.02, total_d, 0.01]);
+            }
         }
     }
 }

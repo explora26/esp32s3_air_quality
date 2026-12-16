@@ -185,3 +185,6 @@ base_clear  = 14;    // 底部淨空：90° 彎頭 USB-C
 base_floor  = 2;
 base_margin = 2.5;
 base_pocket = 3;
+base_side_h  = 10;   // 底座左右與後方圍牆高度（從外殼底面量）：右側開關撥桿外露桿最低約 12.85，留 2.85 mm 讓手指撥
+base_ramp_y  = 6;    // 正面維持 base_pocket 高，左右圍牆從 y 6 起以 45° 斜坡升到 base_side_h
+base_back_low = 4.5; // 後方圍牆在感測器進氣口正下方降到這個高度（進氣口下緣約 z 6.15，避免擋住進氣）
