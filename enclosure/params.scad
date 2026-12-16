@@ -188,3 +188,6 @@ base_pocket = 3;
 base_side_h  = 10;   // 底座左右與後方圍牆高度（從外殼底面量）：右側開關撥桿外露桿最低約 12.85，留 2.85 mm 讓手指撥
 base_ramp_y  = 6;    // 正面維持 base_pocket 高，左右圍牆從 y 6 起以 45° 斜坡升到 base_side_h
 base_back_low = 4.5; // 後方圍牆在感測器進氣口正下方降到這個高度（進氣口下緣約 z 6.15，避免擋住進氣）
+base_grille_slot  = 2.0;  // 左右進氣格柵：每條縫寬（Y）
+base_grille_pitch = 4.0;  // 格柵間距（縫 2 + 柵條 2）
+base_grille_y     = 6;    // 格柵前後各離外殼前後面這麼多（舊版側邊進氣口範圍 y 6 ~ total_d - 6）

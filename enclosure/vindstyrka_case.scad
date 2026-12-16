@@ -510,6 +510,16 @@ module base() {
                              [bx1 + H + 1 - base_back_low, H + 1], [bx0 - (H + 1 - base_back_low), H + 1]]);
             // 下方腔室（上方由外殼底面蓋住，不懸空）
             translate([wall, 1.5, -base_clear]) cube([outer_w - 2*wall, total_d - 3, base_clear + 0.01]);
+            // 左右進氣格柵（取代舊版大開口）：直立窄縫，頂部尖頂（高 = 縫寬），列印不需支撐
+            let (gl = total_d - 2*base_grille_y,
+                 n  = floor((gl - base_grille_slot) / base_grille_pitch) + 1,
+                 y0 = total_d/2 - ((n - 1)*base_grille_pitch + base_grille_slot)/2,
+                 zt = -3, zb2 = -base_clear + 2)
+                for (i = [0 : n - 1]) let (y = y0 + i*base_grille_pitch)
+                    hull() {
+                        translate([-m - 1, y, zb2]) cube([outer_w + 2*m + 2, base_grille_slot, zt - base_grille_slot - zb2]);
+                        translate([-m - 1, y + base_grille_slot/2 - 0.01, zt - 0.01]) cube([outer_w + 2*m + 2, 0.02, 0.01]);
+                    }
             // 後方出線口：頂部 45° 尖頂，列印不需支撐
             hull() {
                 translate([ux - 9, total_d/2, -base_clear]) cube([18, total_d, base_clear - 2.5 - 9]);
