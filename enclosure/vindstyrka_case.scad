@@ -491,19 +491,24 @@ module stand_transform() {
 }
 
 module stand() {
-    st = stand_wall; x0 = corner_r; x1 = outer_w - corner_r;
+    st = stand_wall; c = front_chamfer; g = stand_back_gap;
     H = base_clear + total_d*tan(base_tilt) + 5;
     intersection() {
         difference() {
-            union() {
-                translate([x0, 0, -H]) cube([x1 - x0, outer_d, H + 0.01]);
-                translate([x0, outer_d - 0.01, -H]) cube([x1 - x0, total_d - outer_d + 0.01, H - stand_back_gap]);
+            // 外形：左右、正面切齊外殼（正面左右也有同樣的倒角），往上補滿外殼底部圓角外側
+            hull() {
+                translate([c, 0, -H]) cube([outer_w - 2*c, 0.01, H + corner_r]);
+                translate([0, c, -H]) cube([outer_w, total_d - c, H + corner_r]);
             }
-            // 中空、底面與後方開放（後方不做牆：正面朝下列印時那面牆會變成 47 mm 寬的懸空橋；USB 線直接從後方出）
-            translate([x0 + st, st, -H - 1]) cube([x1 - x0 - 2*st, total_d, H + 1]);
+            // 外殼本體所在處全部挖掉（只留外殼外面的部分：底下的裙邊 + 底部圓角外側的補塊）
+            outer_shell_solid();
+            // 背蓋所在處留 g 間隙，背蓋拆裝不會磨到
+            translate([-g, 0, -g]) xz_prism(outer_w + 2*g, outer_h + 2*g, corner_r + g, total_d - outer_d + 1, outer_d - 0.01);
+            // 中空、底面與後方開放（後方不做牆：正面朝下列印時那面牆會變成懸空橋；USB 線直接從後方出）
+            translate([st, st, -H - 1]) cube([outer_w - 2*st, total_d, H + 1]);
             // 左右橫向進氣縫
             for (z = stand_slot_z)
-                translate([x0 - 1, base_grille_y, z]) cube([x1 - x0 + 2, total_d - 2*base_grille_y, 2]);
+                translate([-1, base_grille_y, z]) cube([outer_w + 2, total_d - 2*base_grille_y, 2]);
         }
         // 桌面以上
         rotate([base_tilt, 0, 0]) translate([0, 0, -stand_lift]) translate([-50, -50, 0]) cube([outer_w + 100, total_d + 100, 200]);
