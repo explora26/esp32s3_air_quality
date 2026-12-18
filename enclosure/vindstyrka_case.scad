@@ -481,6 +481,39 @@ module back_cover_shell() {
 // ---------------------------------------------------------------------
 //  Base（底部淨空 base_clear：放 USB-C 彎頭線 + 進氣）
 // ---------------------------------------------------------------------
+// ---------------------------------------------------------------------
+//  一體式外殼：底座直接長在外殼底部（U 形裙邊，底面與後方開放：USB 線從下方插入、從後方出線）
+// ---------------------------------------------------------------------
+// 擺放在桌面的變換：裙邊底面（後端離外殼底面 base_clear）落在 z = 0
+stand_lift = total_d*sin(base_tilt) + base_clear*cos(base_tilt);
+module stand_transform() {
+    translate([0, 0, stand_lift]) rotate([-base_tilt, 0, 0]) children();
+}
+
+module stand() {
+    st = stand_wall; x0 = corner_r; x1 = outer_w - corner_r;
+    H = base_clear + total_d*tan(base_tilt) + 5;
+    intersection() {
+        difference() {
+            union() {
+                translate([x0, 0, -H]) cube([x1 - x0, outer_d, H + 0.01]);
+                translate([x0, outer_d - 0.01, -H]) cube([x1 - x0, total_d - outer_d + 0.01, H - stand_back_gap]);
+            }
+            // 中空、底面與後方開放（後方不做牆：正面朝下列印時那面牆會變成 47 mm 寬的懸空橋；USB 線直接從後方出）
+            translate([x0 + st, st, -H - 1]) cube([x1 - x0 - 2*st, total_d, H + 1]);
+            // 左右橫向進氣縫
+            for (z = stand_slot_z)
+                translate([x0 - 1, base_grille_y, z]) cube([x1 - x0 + 2, total_d - 2*base_grille_y, 2]);
+        }
+        // 桌面以上
+        rotate([base_tilt, 0, 0]) translate([0, 0, -stand_lift]) translate([-50, -50, 0]) cube([outer_w + 100, total_d + 100, 200]);
+    }
+}
+
+module body_with_stand() {
+    union() { body(); stand(); }
+}
+
 module base_transform() {
     translate([0, 0, base_lift]) rotate([-base_tilt, 0, 0]) children();
 }
@@ -551,9 +584,9 @@ ex_cover   = 118;
 ex_base    = -35;
 ex_side    =  22;   // 鍵帽與開關撥桿套往右拉出
 
-module assembly(explode = 0, with_base = true, show_body = true) {
+module assembly(explode = 0, with_base = true, show_body = true, integrated = false) {
     module case_parts() {
-        if (show_body) color("Ivory") render() body();
+        if (show_body) color("Ivory") render() if (integrated) body_with_stand(); else body();
         translate([0, explode*ex_board,   0]) board_in_case();
         translate([0, explode*ex_divider, 0]) color("LightSteelBlue") render() divider();
         translate([0, explode*ex_sensor,  0]) sensor_dummy();
@@ -561,7 +594,9 @@ module assembly(explode = 0, with_base = true, show_body = true) {
         translate([0, explode*ex_cover,   0]) color("Tan") render() back_cover();
         translate([explode*ex_side, 0, 0]) color("DarkOrange") switch_slider_in_case();
     }
-    if (with_base) {
+    if (integrated) {
+        stand_transform() case_parts();
+    } else if (with_base) {
         color("BurlyWood") translate([0, 0, explode*ex_base]) render() base();
         base_transform() case_parts();
     } else {

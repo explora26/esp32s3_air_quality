@@ -5,11 +5,11 @@
 
 OPENSCAD ?= openscad
 XVFB     := $(shell command -v xvfb-run >/dev/null 2>&1 && echo "xvfb-run -a")
-PARTS    := body divider back_cover base gasket switch_slider fit_test_glass fit_test_corner fit_test_side
+PARTS    := body body_with_stand divider back_cover base gasket switch_slider fit_test_glass fit_test_corner fit_test_side
 DEPS     := params.scad vindstyrka_case.scad board_esp32s3_lcd28b.scad
 
 STLS := $(PARTS:%=stl/%.stl) models/esp32s3_lcd28b.stl
-PNGS := $(PARTS:%=png/%.png) png/assembly.png png/assembly_exploded.png png/assembly_exploded_front.png png/assembly_back.png png/section.png png/side_right.png png/fit_test_assembly.png png/fit_test_assembly_right.png png/fit_test_assembly_bottom.png png/fit_test_assembly_back.png png/fit_test_assembly_front.png png/board.png
+PNGS := $(PARTS:%=png/%.png) png/assembly.png png/assembly_exploded.png png/assembly_exploded_front.png png/assembly_back.png png/assembly_integrated.png png/assembly_integrated_back.png png/section.png png/side_right.png png/fit_test_assembly.png png/fit_test_assembly_right.png png/fit_test_assembly_bottom.png png/fit_test_assembly_back.png png/fit_test_assembly_front.png png/board.png
 
 all: stl png
 stl: $(STLS)
@@ -33,6 +33,16 @@ png/assembly.png: assembly.scad $(DEPS)
 		--camera=0,0,0,70,0,-35,0 -o $@ $<
 
 png/assembly_back.png: assembly.scad $(DEPS)
+	@mkdir -p png
+	$(XVFB) $(OPENSCAD) --imgsize=1200,1200 --autocenter --viewall --colorscheme=Tomorrow \
+		--camera=0,0,0,70,0,145,0 -o $@ $<
+
+png/assembly_integrated.png: assembly_integrated.scad $(DEPS)
+	@mkdir -p png
+	$(XVFB) $(OPENSCAD) --imgsize=1200,1200 --autocenter --viewall --colorscheme=Tomorrow \
+		--camera=0,0,0,70,0,-35,0 -o $@ $<
+
+png/assembly_integrated_back.png: assembly_integrated.scad $(DEPS)
 	@mkdir -p png
 	$(XVFB) $(OPENSCAD) --imgsize=1200,1200 --autocenter --viewall --colorscheme=Tomorrow \
 		--camera=0,0,0,70,0,145,0 -o $@ $<
